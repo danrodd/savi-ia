@@ -16,6 +16,8 @@ from __future__ import annotations
 import logging
 
 from alembic.config import Config
+from alembic.script.revision import ResolutionError
+from alembic.util.exc import CommandError
 from sqlalchemy import create_engine, inspect
 
 from alembic import command
@@ -56,6 +58,23 @@ from app.modules.llm_providers.infrastructure.persistence.models import (
 from app.paths import resource_dir
 
 logger = logging.getLogger(__name__)
+
+
+class SchemaNewerThanAppError(Exception):
+    """La base la dejó una versión de SAVI más nueva que la instalada.
+
+    Pasa cuando se instala un instalador viejo encima de uno nuevo: la base
+    queda en una migración que esta versión no conoce y alembic no puede
+    seguir. No hay nada que reparar en la base; hay que instalar la versión
+    más reciente.
+    """
+
+    def __init__(self, revision: str) -> None:
+        super().__init__(
+            f"La base de SAVI está en la migración {revision!r}, que esta versión no conoce."
+        )
+        self.revision = revision
+
 
 # Importar los modelos es lo que los registra en el metadata de `Base`;
 # sin eso `create_all` no crea ninguna tabla. La tupla existe para que el
@@ -127,13 +146,27 @@ def _sqlite_is_fresh(settings: Settings) -> bool:
         engine.dispose()
 
 
-def ensure_schema(settings: Settings) -> None:
-    """Deja la BD del agente lista para recibir queries. Idempotente."""
-    if settings.agent_db_engine != "sqlite":
+def _upgrade(settings: Settings) -> None:
+    try:
         command.upgrade(_alembic_config(settings), "head")
+    except CommandError as error:
+        cause = error.__cause__
+        if isinstance(cause, ResolutionError) and cause.argument:
+            raise SchemaNewerThanAppError(str(cause.argument)) from error
+        raise
+
+
+def ensure_schema(settings: Settings) -> None:
+    """Deja la BD del agente lista para recibir queries. Idempotente.
+
+    Raises:
+        SchemaNewerThanAppError: la base es de una versión más nueva de SAVI.
+    """
+    if settings.agent_db_engine != "sqlite":
+        _upgrade(settings)
         return
 
     if _sqlite_is_fresh(settings):
         command.stamp(_alembic_config(settings), "head")
     else:
-        command.upgrade(_alembic_config(settings), "head")
+        _upgrade(settings)
