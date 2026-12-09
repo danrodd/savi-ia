@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
+
+import pytest
 
 from app.modules.knowledge.infrastructure.erp_dictionary import load_dictionary
 
@@ -117,3 +120,23 @@ def test_the_shipped_dictionary_finds_the_withholdings_of_a_purchase() -> None:
     result = get_erp_dictionary().search("retenciones de compras")
 
     assert result["matches"][0]["tabla"] == "CuentaPagar.FacturaIndicadorRetencionCompra"
+
+
+def test_the_installed_app_finds_the_dictionary_under_the_bundle(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Empaquetado, los recursos están en `sys._MEIPASS`: el diccionario tiene
+    # que buscarse ahí, como el resto del conocimiento.
+    folder = tmp_path / "app" / "modules" / "knowledge" / "data" / "erp_dictionary"
+    folder.mkdir(parents=True)
+    (folder / "Contabilidad.json").write_text(
+        json.dumps({"Contabilidad.PlanContable": {"descripcion": "Plan de cuentas."}}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
+
+    assert len(load_dictionary()) == 1
+
+
+def test_the_shipped_dictionary_has_every_module() -> None:
+    assert len(load_dictionary()) >= 255
