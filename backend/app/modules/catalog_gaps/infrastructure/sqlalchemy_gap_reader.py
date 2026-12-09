@@ -12,7 +12,6 @@ que escribe el modelo (a veces la resume o le suma lo de turnos anteriores).
 
 from __future__ import annotations
 
-import re
 from bisect import bisect_right
 from collections.abc import Iterable, Sequence
 from datetime import datetime
@@ -28,10 +27,12 @@ from app.modules.conversations.infrastructure.persistence.models.conversation_mo
     ConversationModel,
     MessageModel,
 )
-from app.modules.free_query.application.referenced_tables import referenced_tables
+from app.modules.free_query.application.referenced_tables import (
+    reads_only_the_catalog,
+    referenced_tables,
+)
 from app.modules.free_query.infrastructure.models import AuditQueryModel
 
-_SCHEMA_LOOKUP = re.compile(r"\binformation_schema\b", re.IGNORECASE)
 _DATA_TOOLS = ("consultar_datos", "consultar_libre")
 # Tope de filas leídas por periodo: protege la consulta si el periodo es enorme.
 _MAX_ROWS = 20_000
@@ -157,7 +158,7 @@ class SqlAlchemyGapEventReader(GapEventReader):
 
         events: list[GapEvent] = []
         for row in audit:
-            if row.conversation_id is None or _SCHEMA_LOOKUP.search(row.sql):
+            if row.conversation_id is None or reads_only_the_catalog(row.sql):
                 continue
             question = questions.before(row.conversation_id, row.created_at) or row.user_question
             if not question:
