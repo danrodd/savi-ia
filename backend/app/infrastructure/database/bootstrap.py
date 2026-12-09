@@ -16,9 +16,10 @@ from __future__ import annotations
 import logging
 
 from alembic.config import Config
+from alembic.script import ScriptDirectory
 from alembic.script.revision import ResolutionError
 from alembic.util.exc import CommandError
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import Connection, create_engine, inspect, text
 
 from alembic import command
 from app.infrastructure.config.settings import Settings
@@ -51,6 +52,16 @@ from app.modules.llm_providers.infrastructure.persistence.models import (
 from app.paths import resource_dir
 
 logger = logging.getLogger(__name__)
+
+
+NEWER_SCHEMA_MESSAGE = (
+    "Esta versión de SAVI es más antigua que la que se usó antes en este equipo, "
+    "y no puede abrir su base de datos."
+)
+NEWER_SCHEMA_REMEDY = (
+    "Instale la versión más reciente de SAVI. No desinstale SAVI ni borre la base: "
+    "sus conversaciones y su configuración están a salvo."
+)
 
 
 class SchemaNewerThanAppError(Exception):
@@ -160,3 +171,21 @@ def ensure_schema(settings: Settings) -> None:
         command.stamp(_alembic_config(settings), "head")
     else:
         _upgrade(settings)
+
+
+def schema_newer_than_app(settings: Settings, connection: Connection) -> str | None:
+    """La migración de la base que esta versión no conoce, si la hay.
+
+    Es lo que hace fallar `ensure_schema` con `SchemaNewerThanAppError`; el
+    diagnóstico lo pregunta antes, porque la conexión en sí funciona.
+    """
+    if not inspect(connection).has_table("alembic_version"):
+        return None
+    stamped = connection.execute(text("SELECT version_num FROM alembic_version")).scalars()
+    script = ScriptDirectory.from_config(_alembic_config(settings))
+    for revision in stamped:
+        try:
+            script.get_revision(str(revision))
+        except (ResolutionError, CommandError):
+            return str(revision)
+    return None
