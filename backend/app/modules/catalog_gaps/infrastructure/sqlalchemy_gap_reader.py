@@ -35,6 +35,8 @@ from app.modules.free_query.infrastructure.models import AuditQueryModel
 
 _DATA_TOOLS = ("consultar_datos", "consultar_libre")
 # Tope de filas leídas por periodo: protege la consulta si el periodo es enorme.
+# Cada consulta lee de la más nueva a la más vieja, así que lo que el tope deja
+# afuera es lo más viejo, no lo de ayer.
 _MAX_ROWS = 20_000
 
 
@@ -113,7 +115,7 @@ class SqlAlchemyGapEventReader(GapEventReader):
                 .where(
                     *owned, AuditQueryModel.created_at >= start, AuditQueryModel.created_at < end
                 )
-                .order_by(AuditQueryModel.created_at)
+                .order_by(AuditQueryModel.created_at.desc())
                 .limit(_MAX_ROWS)
             )
         ).all()
@@ -131,7 +133,7 @@ class SqlAlchemyGapEventReader(GapEventReader):
                     MessageModel.created_at >= start,
                     MessageModel.created_at < end,
                 )
-                .order_by(MessageModel.created_at)
+                .order_by(MessageModel.created_at.desc())
                 .limit(_MAX_ROWS)
             )
         ).all()
@@ -149,6 +151,7 @@ class SqlAlchemyGapEventReader(GapEventReader):
                         MessageModel.conversation_id.in_(conversation_ids),
                         MessageModel.created_at < end,
                     )
+                    .order_by(MessageModel.created_at.desc())
                     .limit(_MAX_ROWS)
                 )
             ).tuples()
