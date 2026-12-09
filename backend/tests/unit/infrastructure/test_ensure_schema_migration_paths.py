@@ -35,7 +35,7 @@ from sqlalchemy import create_engine, inspect, text
 
 from alembic import command
 from app.infrastructure.config.settings import Settings, get_settings
-from app.infrastructure.database.bootstrap import ensure_schema
+from app.infrastructure.database.bootstrap import SchemaNewerThanAppError, ensure_schema
 from app.paths import resource_dir
 
 
@@ -362,3 +362,25 @@ def test_existing_sqlite_gets_the_message_feedback_table_on_upgrade(
         assert "message_feedback" not in set(inspect(engine).get_table_names())
     finally:
         engine.dispose()
+
+
+def test_a_database_left_by_a_newer_version_says_so_instead_of_failing_blind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Instalaron un SAVI viejo encima de uno nuevo: la base quedó en una
+    migración que esta versión no conoce. Tiene que decir eso, no un error
+    genérico de conexión."""
+    db_path = tmp_path / "newer.db"
+    settings = _settings_for(db_path, monkeypatch)
+    ensure_schema(settings)
+    engine = create_engine(f"sqlite:///{db_path.as_posix()}")
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("UPDATE alembic_version SET version_num = 'ffffffffffff'"))
+    finally:
+        engine.dispose()
+
+    with pytest.raises(SchemaNewerThanAppError) as caught:
+        ensure_schema(settings)
+
+    assert caught.value.revision == "ffffffffffff"

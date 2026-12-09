@@ -1165,7 +1165,7 @@ def main() -> None:
 
     from app import tray
     from app.infrastructure.config import get_settings
-    from app.infrastructure.database.bootstrap import ensure_schema
+    from app.infrastructure.database.bootstrap import SchemaNewerThanAppError, ensure_schema
     from app.infrastructure.database.create_database import (
         AgentDatabaseCreationError,
         ensure_agent_database,
@@ -1240,6 +1240,15 @@ def main() -> None:
         logger.info("crear_base_omitido", exc_info=True)
     try:
         ensure_schema(settings)
+    except SchemaNewerThanAppError as error:
+        logger.error("La base de SAVI es de una versión más nueva: %s", error)
+        _show_fatal_error(
+            "Esta versión de SAVI es más antigua que la que se usó antes en este "
+            "equipo, y no puede abrir su base de datos.\n\n"
+            "Instale la versión más reciente de SAVI. No desinstale SAVI ni "
+            "borre la base: sus conversaciones y su configuración están a salvo."
+        )
+        raise SystemExit(1) from None
     except Exception:
         logger.exception("No se pudo preparar la base de datos de SAVI.")
         _show_fatal_error(

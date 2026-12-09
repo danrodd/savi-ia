@@ -127,6 +127,11 @@ Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\Session Manager\Environmen
     ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{commonappdata}\npm"; \
     Check: NeedsPathEntry
 
+; Número de la versión instalada (X.Y.Z), para que un instalador más viejo
+; no se instale encima: su SAVI no podría abrir la base que dejó el nuevo.
+Root: HKLM; Subkey: "SOFTWARE\SEO Group\SAVI"; ValueType: string; \
+    ValueName: "VersionNumber"; ValueData: "{#AppVersionNumber}"; Flags: uninsdeletekey
+
 [Run]
 ; Sin `nowait`: el inicio de sesión tiene que terminar antes de que
 ; arranque SAVI, o la primera pregunta al agente falla por falta de
@@ -990,6 +995,36 @@ begin
 end;
 
 { ── Páginas del asistente ───────────────────────────────────────────── }
+
+{ Un instalador más viejo encima de uno más nuevo deja a SAVI sin poder
+  abrir su base (la migró la versión nueva). Se corta antes de tocar nada.
+  Las instalaciones anteriores a la 1.6.0 no guardaban el número: con
+  esas no hay con qué comparar y se sigue como siempre. }
+function InitializeSetup(): Boolean;
+var
+  Installed: String;
+  InstalledPacked, OwnPacked: Int64;
+begin
+  Result := True;
+  if '{#AppVersionNumber}' = '0.0.0' then
+    Exit;
+  if not RegQueryStringValue(HKLM, 'SOFTWARE\SEO Group\SAVI', 'VersionNumber', Installed) then
+    Exit;
+  if not StrToVersion(Installed, InstalledPacked) then
+    Exit;
+  if not StrToVersion('{#AppVersionNumber}', OwnPacked) then
+    Exit;
+  if ComparePackedVersion(OwnPacked, InstalledPacked) < 0 then
+  begin
+    SuppressibleMsgBox(
+      'Este equipo ya tiene SAVI ' + Installed + ', que es más reciente que este ' +
+      'instalador ({#AppVersionNumber}).' + #13#10#13#10 +
+      'Instalar una versión anterior dejaría a SAVI sin poder abrir su base de datos. ' +
+      'Use el instalador de la versión más reciente.',
+      mbError, MB_OK, IDOK);
+    Result := False;
+  end;
+end;
 
 procedure InitializeWizard();
 begin
