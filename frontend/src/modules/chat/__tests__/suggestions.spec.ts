@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { M } from '@/modules/permisos'
+import { M, type ModuleCode } from '@/modules/permisos'
 
 import { SUGGESTIONS } from '../suggestions'
 
 // Prueba del 2026-11-25: la pantalla de inicio sugería "¿Cuánta depreciación se
 // calculó este mes?", que el catálogo de datos no cubre. Estos módulos no tienen
 // entidades en el catálogo; si algún día las tienen, se agregan sus preguntas.
-const OUTSIDE_THE_CATALOG = [M.NOMINA, M.ACTIVOFIJO, M.CARTERAFINANCIERA]
+const OUTSIDE_THE_CATALOG: readonly ModuleCode[] = [M.NOMINA, M.ACTIVOFIJO, M.CARTERAFINANCIERA]
 
 describe('sugerencias de la pantalla de inicio', () => {
   it('no ofrecen módulos que el catálogo no cubre', () => {
