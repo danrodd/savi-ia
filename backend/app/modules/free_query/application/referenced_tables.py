@@ -27,11 +27,14 @@ def referenced_tables(sql: str) -> list[str]:
 
     Deja afuera los CTE (`WITH x AS …` no es una tabla del ERP), los catálogos
     del sistema y lo que no tiene esquema. Si la consulta no se puede leer,
-    devuelve una lista vacía: esto informa, no valida.
+    devuelve una lista vacía: esto informa, no valida. Cualquier error de
+    sqlglot, no solo el de sintaxis: una comilla sin cerrar falla al separar
+    las palabras (`TokenError`), y un error acá tumbaba la página de vacíos y
+    trababa la sincronización en ese registro.
     """
     try:
         statements = sqlglot.parse(sql, dialect=_DIALECT)
-    except sqlglot_errors.ParseError:
+    except (sqlglot_errors.SqlglotError, RecursionError):
         return []
     found: set[str] = set()
     for statement in statements:
