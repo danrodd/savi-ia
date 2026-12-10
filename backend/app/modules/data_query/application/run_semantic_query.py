@@ -39,6 +39,7 @@ from app.modules.data_query.infrastructure.erp_query_executor import (
     count_compiled,
     execute_compiled,
 )
+from app.modules.documents.domain.result_set import CARD_MIN_ROWS, card_note
 
 log = logging.getLogger(__name__)
 audit_log = logging.getLogger("savi.audit")
@@ -403,6 +404,8 @@ def _format_result(result: QueryResult, labels: dict[str, str], total: _Total | 
             "con el botón Exportar para bajarla en Excel, PDF o CSV: díselo con el total "
             "exacto y no copies todas las filas.)_"
         )
+    elif total is not None and total.rows >= CARD_MIN_ROWS:
+        note = f"\n\n_({card_note(str(total.rows))})_"
     elif result.truncated:
         # El aviso tiene que decir QUÉ HACER, no solo que se cortó: sin la
         # instrucción, el modelo sumaba las filas visibles y presentaba ese

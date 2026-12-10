@@ -19,6 +19,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
+from app.modules.documents.domain.result_set import CARD_MIN_ROWS, card_note
 from app.modules.free_query.domain.query_result import QueryResult
 
 
@@ -63,6 +64,8 @@ def format_result(
                 else ""
             )
         )
+    elif kept and result.returned_rows >= CARD_MIN_ROWS:
+        payload["note"] = card_note(str(result.returned_rows))
     return json.dumps(payload, ensure_ascii=False, default=_json_default, indent=2)
 
 
