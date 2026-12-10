@@ -12,6 +12,7 @@ _MODULE_LABELS = {
     "CUENTAPAGAR": "Cuentas por pagar",
     "CUENTACOBRAR": "Cuentas por cobrar",
     "INVENTARIO": "Inventario",
+    "VENTA": "Ventas",
     "NÓMINA": "Nómina",
 }
 

@@ -173,6 +173,13 @@ class SemanticEntity:
     row_scopes: tuple[RowScope, ...] = ()
     description: str = ""
 
+    @property
+    def access_modules(self) -> tuple[str, ...]:
+        """Los módulos que dan acceso a la entidad (cualquiera de ellos basta)."""
+        return self.required_modules or tuple(
+            dict.fromkeys(m for scope in self.row_scopes for m in scope.modules)
+        )
+
     def allowed_for(self, modules: Collection[str] | None) -> bool:
         """`modules=None` es un administrador: ve todo."""
         if modules is None:

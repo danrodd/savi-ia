@@ -45,5 +45,10 @@ def list_entities(modules: Collection[str] | None = None) -> list[SemanticEntity
     return [entity for entity in _ENTITIES.values() if entity.allowed_for(modules)]
 
 
+def denied_entities(modules: Collection[str] | None) -> list[SemanticEntity]:
+    """Las que existen pero `modules` no alcanza para consultar."""
+    return [entity for entity in _ENTITIES.values() if not entity.allowed_for(modules)]
+
+
 def entity_names() -> list[str]:
     return list(_ENTITIES.keys())

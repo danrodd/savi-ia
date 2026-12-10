@@ -46,7 +46,23 @@ async def test_asking_for_a_hidden_entity_is_refused_without_touching_the_erp() 
         modules=frozenset({"CUENTACOBRAR"}),
     )
 
-    assert "no tiene acceso" in answer and "INVENTARIO" in answer
+    assert "[SIN_PERMISO]" in answer
+    assert "necesita permiso en el módulo Inventario del ERP" in answer
+
+
+def test_the_description_names_what_needs_a_permission() -> None:
+    """Sin esto el modelo no sabía que el inventario existe y contestaba "no puedo
+    consultar eso desde aquí", sin decir que es por permisos del usuario."""
+    description = build_description(frozenset({"CUENTACOBRAR"}))
+
+    denied = description.split("=== Sin permiso para este usuario ===")[1]
+    assert "- inventario" in denied and "- compras" in denied
+    assert "necesita permiso en el módulo Inventario del ERP" in denied
+    assert "- ventas" not in denied
+
+
+def test_an_admin_has_no_permission_section() -> None:
+    assert "Sin permiso para este usuario" not in build_description(None)
 
 
 def test_required_modules_are_real_erp_modules() -> None:
@@ -127,7 +143,9 @@ async def test_asking_for_cartera_without_its_modules_names_them() -> None:
         modules=frozenset({"INVENTARIO"}),
     )
 
-    assert "CUENTACOBRAR" in answer and "CUENTAPAGAR" in answer
+    # Con el nombre que el usuario ve en el ERP, no el código interno.
+    assert "Cuentas por cobrar" in answer and "Cuentas por pagar" in answer
+    assert "CUENTACOBRAR" not in answer
 
 
 # ── Total que suma varias coincidencias de una búsqueda ──────────────────
