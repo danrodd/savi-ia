@@ -69,3 +69,9 @@ def test_the_free_query_says_the_table_is_already_shown() -> None:
 def test_no_card_note_when_short_or_not_kept() -> None:
     assert _SHOWN not in format_result(_free(3), shown=50, kept=True)
     assert _SHOWN not in format_result(_free(7), shown=50, kept=False)
+
+
+def test_an_explicit_top_n_is_still_listed() -> None:
+    payload = format_result(_free(7), shown=50, kept=True)
+
+    assert "número concreto de filas" in payload

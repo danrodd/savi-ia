@@ -402,7 +402,8 @@ def _format_result(result: QueryResult, labels: dict[str, str], total: _Total | 
             "para dar un total: para totales usa modo 'agregado' con métricas. La tabla "
             f"completa ({count} filas) ya le aparece al usuario debajo de tu respuesta, "
             "con el botón Exportar para bajarla en Excel, PDF o CSV: díselo con el total "
-            "exacto y no copies todas las filas.)_"
+            "exacto y no copies todas las filas. Si el usuario pidió un número concreto "
+            'de filas ("los 12 que más"), lista ese número.)_'
         )
     elif total is not None and total.rows >= CARD_MIN_ROWS:
         note = f"\n\n_({card_note(str(total.rows))})_"

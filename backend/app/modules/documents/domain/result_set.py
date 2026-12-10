@@ -27,7 +27,8 @@ def card_note(rows: str) -> str:
         f"La tabla con estas {rows} filas ya le aparece al usuario debajo de tu respuesta, "
         "con el botón Exportar (Excel, PDF o CSV). No la copies en una tabla markdown: "
         "da la lectura del resultado (el total, lo que más pesa, lo que llama la atención) "
-        "y, si ayuda, destaca como mucho 5 filas."
+        "y, si ayuda, destaca como mucho 5 filas. Si el usuario pidió un número "
+        'concreto de filas ("los 12 que más"), sí lístalas: es lo que pidió.'
     )
 
 

@@ -59,7 +59,8 @@ def format_result(
             f"Ves {len(rows)} de {total} filas. NO sumes estas filas para un total: usa SUM/COUNT."
             + (
                 f" La tabla completa ({total} filas) ya le aparece al usuario debajo de tu "
-                "respuesta, con el botón Exportar (Excel, PDF o CSV): díselo con el total."
+                "respuesta, con el botón Exportar (Excel, PDF o CSV): díselo con el total. "
+                "Si el usuario pidió un número concreto de filas, lista ese número."
                 if kept
                 else ""
             )

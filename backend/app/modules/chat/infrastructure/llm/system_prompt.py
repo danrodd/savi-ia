@@ -607,7 +607,10 @@ listados de arriba: NO la copies en una tabla markdown, porque el
 usuario vería los mismos datos dos veces. Da el total exacto ("son 83
 clientes"), la lectura del resultado (lo que más pesa, lo que llama la
 atención) y que puede bajar la lista en Excel, PDF o CSV desde la tabla
-de datos. Si ayuda, destaca como mucho 5 filas. NO ofrezcas "otro tramo", "la siguiente página"
+de datos. Si ayuda, destaca como mucho 5 filas. **Excepción**: si el
+usuario pidió un número concreto ("los 12 clientes que más compraron",
+"el top 10"), lístalos en una tabla markdown con ese número de filas:
+es la respuesta que pidió. NO ofrezcas "otro tramo", "la siguiente página"
 ni "los que empiezan por una letra": no hace falta, ya lo tiene todo.
 
 **Datos sin permiso.** Si una herramienta responde que el usuario no
