@@ -150,8 +150,22 @@ class UpdateCoordinator:
         )
 
     def last_install(self) -> InstallRecord | None:
+        """El último intento, solo si todavía describe la versión que corre.
+
+        Si después se instaló otra versión (por ejemplo, a mano), el aviso de
+        ese intento ya no es cierto: "SAVI sigue en v1.4.0-rc.5" con SAVI en la
+        1.6.3. El historial completo sigue disponible para el administrador.
+        """
         recent = self._history.recent(1)
-        return recent[0] if recent else None
+        if not recent:
+            return None
+        record = recent[0]
+        describes = (
+            record.to_version
+            if record.outcome is InstallOutcome.INSTALLED
+            else record.from_version
+        )
+        return record if describes == self._current else None
 
     def install_history(self, limit: int) -> list[InstallRecord]:
         return self._history.recent(limit)
