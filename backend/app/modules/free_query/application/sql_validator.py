@@ -148,7 +148,7 @@ def validate_and_normalize(sql: str, policy: FreeQueryPolicy) -> str:
 
     try:
         statements = sqlglot.parse(sql, dialect=_DIALECT)
-    except sqlglot_errors.ParseError as e:
+    except (sqlglot_errors.SqlglotError, RecursionError) as e:
         raise AstValidationError(
             f"SQL inválido: no se pudo parsear ({e}). Revisa la sintaxis."
         ) from e

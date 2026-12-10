@@ -291,3 +291,11 @@ def test_a_between_with_timestamps_or_numbers_is_left_alone() -> None:
     )
 
     assert sql.upper().count("BETWEEN") == 2
+
+
+def test_an_unclosed_quote_is_a_validation_error_not_a_database_one() -> None:
+    # Antes salía un TokenError de sqlglot, que caía en el manejo de errores de
+    # la base y quedaba auditado como "La BD rechazó la consulta" sin haberla
+    # mandado nunca.
+    with pytest.raises(AstValidationError, match="no se pudo parsear"):
+        _valida("SELECT 'abc FROM \"Ventas\".\"Factura\"")
