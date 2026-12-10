@@ -782,6 +782,7 @@ def _collect_report() -> Report:
         env_path=str(app_dir() / ".env"),
         generated_at=now_label(),
         app_version=__version__,
+        log_path=str(data_dir() / _LOG_FILENAME),
     )
 
     try:
