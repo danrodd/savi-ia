@@ -1,0 +1,55 @@
+<section>
+<h2 id="s1">1. Qué es SAVI Cloud</h2>
+<p><strong>SAVI Cloud</strong> es el servicio de SEO Group que acompaña a cada instalación de SAVI. Al conectar su instalación, SEO Group puede ver que SAVI está funcionando, qué versión usa y cómo se está usando, para dar soporte y medir el piloto.</p>
+<p>Conectarla es <strong>opcional</strong> y se puede deshacer en cualquier momento. Necesita un <strong>token de vinculación</strong>, que le entrega SEO Group.</p>
+<div class="nota importante"><strong>Importante</strong>
+<p>SAVI Cloud <strong>nunca recibe</strong> las preguntas que hacen las personas, las respuestas de SAVI, las consultas SQL, los datos del ERP ni los nombres de usuario. Puede ver exactamente qué se envía desde la misma pantalla (sección 4).</p></div>
+</section>
+
+<section>
+<h2 id="s2">2. Vincular la instalación</h2>
+<p>Hay dos caminos. Con cualquiera de los dos, el token se usa una sola vez.</p>
+<h3>Desde Administración</h3>
+<ol class="pasos">
+  <li>Entre a SAVI con un usuario administrador.</li>
+  <li>Toque <span class="btn">Administración</span> y elija <span class="btn">SAVI Cloud</span>.</li>
+  <li>Pegue el <strong>token de vinculación</strong>.</li>
+  <li>Elija qué historial enviar: <strong>Enviar todo el historial</strong> (lo que ya pasó, además de lo nuevo) o <strong>Enviar solo desde hoy</strong>.</li>
+  <li>Toque <span class="btn">Vincular</span>.</li>
+</ol>
+<h3>Desde el instalador</h3>
+<p>Si el instalador lo incluye, el asistente tiene una página <strong>Conectar con SAVI Cloud</strong> con un campo para el token. Es opcional: si lo deja vacío, no se conecta nada y puede hacerlo después desde Administración.</p>
+<h3>Si algo sale mal</h3>
+<table>
+<thead><tr><th style="width:42%">Mensaje</th><th>Qué hacer</th></tr></thead>
+<tbody>
+<tr><td>El token no existe, venció o ya se usó.</td><td>Pídale un token nuevo a SEO Group. Cada token sirve una sola vez.</td></tr>
+<tr><td>La empresa está suspendida en SAVI Cloud.</td><td>Comuníquese con SEO Group.</td></tr>
+<tr><td>Hubo demasiados intentos.</td><td>Espere unos minutos y pruebe de nuevo.</td></tr>
+<tr><td>No se pudo conectar con SAVI Cloud.</td><td>Revise la conexión a internet del equipo donde corre SAVI.</td></tr>
+<tr><td>Esta instalación ya está vinculada.</td><td>Para usar otro token, primero desvincule.</td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2 id="s3">3. El estado de la conexión</h2>
+<p>Una vez vinculada, la pantalla muestra el nombre del cliente, el estado, el último contacto con SAVI Cloud y el avance del envío de cada tipo de dato (<em>al día</em> o <em>enviando historial…</em>). Si SAVI Cloud tiene un aviso para usted, aparece en la misma pantalla.</p>
+<table>
+<thead><tr><th style="width:24%">Estado</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td><strong>Conectada</strong> (verde)</td><td>Todo en orden.</td></tr>
+<tr><td><strong>Sin conexión</strong> (ámbar)</td><td>SAVI no logra comunicarse con SAVI Cloud. Cuando vuelva la conexión se retoma solo y no se pierde nada. Si pasan más de 72 horas, aparece un aviso en todas las pantallas de Administración.</td></tr>
+<tr><td><strong>Suspendida</strong>, <strong>Sin autorización</strong> o <strong>Revocada</strong> (rojo)</td><td>SEO Group tiene que intervenir. Comuníquese con SEO Group. Si fue revocada, desvincule y pida un token nuevo.</td></tr>
+</tbody></table>
+<ul>
+  <li><span class="btn">Sincronizar ahora</span> pide que se envíe todo lo pendiente en este momento, sin esperar al próximo ciclo.</li>
+  <li><span class="btn">Desvincular</span> pide confirmación. SAVI deja de enviar datos y, para volver a conectarla, va a necesitar un token nuevo.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="s4">4. Qué datos se envían</h2>
+<p>El panel <strong>Qué datos se envían</strong> muestra, con un botón <span class="btn">Ver ejemplo</span>, el último mensaje de estado y un ejemplo real de cada tipo de dato, tal como viajaría, con la explicación de cada campo.</p>
+<p><strong>Se envía:</strong> la versión de SAVI, si el proveedor de IA está listo, cuántas bases hay configuradas y cuántas funcionan, cuántas sesiones hay abiertas, y por cada respuesta de SAVI datos de uso como el modelo, el costo, el tiempo y las herramientas usadas. Las personas viajan con una referencia anónima.</p>
+<p><strong>Nunca se envía:</strong> las preguntas, las respuestas, las consultas SQL, los datos del ERP, los nombres de usuario, las contraseñas ni las claves de los proveedores de IA.</p>
+</section>

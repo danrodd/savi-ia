@@ -41,8 +41,6 @@ build/
 # Las fuentes de los manuales viven en build/ pero son código: sin versionarlas,
 # un cambio hecho directo en el HTML generado se perdía al regenerar.
 !docs/manuales/build/
-# El manual de SAVI Cloud es de develop.
-docs/manuales/build/contenido/05-cloud.html
 # Estado local del script de capturas.
 docs/manuales/build/.conversaciones-creadas.json
 *.egg-info/
