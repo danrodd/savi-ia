@@ -131,7 +131,13 @@ class ExecuteFreeQueryUseCase:
                 "para descubrir los nombres reales, y reintenta una vez "
                 "con los nombres correctos."
             )
-            log.exception("free_query_unexpected_error sql=%r", sql[:200])
+            if getattr(e, "orig", None) is not None:
+                # La base contestó (columna o tabla que no existe, tipos…):
+                # el modelo se corrige con este mensaje. Es un aviso de una
+                # línea, no un ERROR con traceback que asuste a soporte.
+                log.warning("free_query_db_rejected msg=%r sql=%r", db_msg, sql[:200])
+            else:
+                log.exception("free_query_unexpected_error sql=%r", sql[:200])
             await self._safe_audit(
                 conversation_id,
                 user_question,

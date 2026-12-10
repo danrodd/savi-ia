@@ -129,7 +129,8 @@ Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
 ; directo permanente y no solo como paso de la instalación: la sesión se
 ; puede vencer, y el cliente puede cambiar de cuenta o de plan.
 Name: "{group}\Iniciar sesión en Claude"; Filename: "{app}\{#AppExe}"; Parameters: "--login"
-; Acceso directo de soporte: valida el .env y prueba las dos conexiones.
+; Acceso directo de soporte: valida el .env y prueba las conexiones (la base
+; de SAVI y cada base del ERP registrada).
 Name: "{group}\Diagnosticar {#AppName}"; Filename: "{app}\{#AppExe}"; Parameters: "--check-config"
 Name: "{group}\Desinstalar {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon

@@ -75,6 +75,9 @@ class FilterDef:
     requires: tuple[str, ...] = ()
     value_type: FilterValueType = "text"
     required_modules: tuple[str, ...] = ()
+    # Cómo nombrar el filtro en el título de la tabla, por valor, cuando
+    # "<campo> <operador> <valor>" no se lee bien ("Lado con clientes").
+    title_by_value: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

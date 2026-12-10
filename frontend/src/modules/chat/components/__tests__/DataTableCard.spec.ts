@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { dateStyles, formatPreviewCell, rowCountLabel } from '../../utils/dataTables'
+import { columnStyles, formatPreviewCell, rowCountLabel } from '../../utils/dataTables'
 
 const serviceMock = vi.hoisted(() => ({ preview: vi.fn(), export: vi.fn() }))
 vi.mock('../../services/resultSetService', () => ({ resultSetService: serviceMock }))
@@ -100,11 +100,28 @@ describe('dataTables utils', () => {
       ['2026-01-01T00:00:00-05:00', '2025-12-01T00:00:00-05:00', '2025-12-01', 20],
     ]
 
-    const styles = dateStyles(['date', 'date', 'date', 'number'], rows)
+    const styles = columnStyles(['date', 'date', 'date', 'number'], rows)
 
     expect(styles).toEqual(['year', 'month', 'day', 'day'])
     expect(formatPreviewCell(rows[0]?.[0], 'date', styles[0])).toBe('2025')
     expect(formatPreviewCell(rows[0]?.[1], 'date', styles[1])).toBe('nov 2025')
     expect(formatPreviewCell(rows[0]?.[2], 'date', styles[2])).toBe('14/11/2025')
+  })
+
+  it('una columna con centavos los muestra en todas sus filas', () => {
+    // Revisión del 2026-12-10: la misma columna de saldos mostraba
+    // "311.443.610,6" y "172.104.189" junto a "483.967.224,17".
+    const rows = [
+      ['A', 483967224.17, 3],
+      ['B', 311443610.6, 4],
+      ['C', 172104189, 5],
+    ]
+
+    const styles = columnStyles(['text', 'number', 'number'], rows)
+
+    expect(formatPreviewCell(rows[1]?.[1], 'number', styles[1])).toBe('311.443.610,60')
+    expect(formatPreviewCell(rows[2]?.[1], 'number', styles[1])).toBe('172.104.189,00')
+    // Una columna de enteros (cantidades) sigue sin decimales.
+    expect(formatPreviewCell(rows[0]?.[2], 'number', styles[2])).toBe('3')
   })
 })

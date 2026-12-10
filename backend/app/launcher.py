@@ -30,7 +30,11 @@ from app.diagnostics import CheckResult, Report, now_label, render_html
 from app.paths import data_dir, is_frozen
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from app.infrastructure.config.settings import Settings
+    from app.modules.erp_databases.domain.entities import ErpDatabase
+    from app.modules.erp_databases.domain.interfaces.connection_tester import ConnectionTester
 
 _LOG_FILENAME = "savi.log"
 _LOG_MAX_BYTES = 5 * 1024 * 1024
@@ -244,6 +248,28 @@ def _hide_subprocess_consoles() -> None:
     anyio.open_process = open_process_without_window  # type: ignore[assignment]
 
 
+# Consultas que el navegador repite cada pocos segundos. Si salen bien no le
+# dicen nada a soporte, y en un equipo eran un tercio del log.
+_POLLING_PATHS = ("/auth/me/modules-version", "/updates/status", "/health")
+
+
+class QuietPollingFilter(logging.Filter):
+    """Saca del log de acceso las consultas periódicas que salieron bien."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if not isinstance(args, tuple) or len(args) < 5:
+            return True
+        _client, method, path, _version, status = args[:5]
+        return not (
+            method == "GET"
+            and isinstance(path, str)
+            and path.startswith(_POLLING_PATHS)
+            and isinstance(status, int)
+            and status < 400
+        )
+
+
 def _configure_logging() -> None:
     """Deja el log en disco, acotado.
 
@@ -275,6 +301,10 @@ def _configure_logging() -> None:
             logging.StreamHandler(sys.stdout),
         ],
     )
+    logging.getLogger("uvicorn.access").addFilter(QuietPollingFilter())
+    # Seis líneas por arranque ("setup plugin alembic.autogenerate...") que
+    # no dicen nada: las migraciones se siguen registrando.
+    logging.getLogger("alembic.runtime.plugins").setLevel(logging.WARNING)
 
 
 def _port_is_free(host: str, port: int) -> bool:
@@ -752,6 +782,7 @@ def _collect_report() -> Report:
         env_path=str(app_dir() / ".env"),
         generated_at=now_label(),
         app_version=__version__,
+        log_path=str(data_dir() / _LOG_FILENAME),
     )
 
     try:
@@ -861,6 +892,7 @@ def _collect_report() -> Report:
                 remedy=NEWER_SCHEMA_REMEDY,
             )
             return checks
+        checks.extend(await _registered_erp_database_checks(settings))
         provider_table = LlmProviderConfigModel.__tablename__
         async with get_agent_engine().connect() as connection:
             has_tables = await connection.run_sync(
@@ -1063,6 +1095,79 @@ def _report_file_arg() -> Path | None:
         if arg.startswith(prefix) and len(arg) > len(prefix):
             return Path(arg[len(prefix) :].strip('"'))
     return None
+
+
+_ERP_DATABASES_REMEDY = (
+    'Revise los datos de conexión en Administración → Bases de datos y use "Probar conexión".'
+)
+
+
+async def erp_database_checks(
+    databases: Sequence[ErpDatabase], tester: ConnectionTester
+) -> list[CheckResult]:
+    """Un chequeo por cada base del ERP registrada, probadas en paralelo.
+
+    En una instalación con varios clientes, la base del `.env` es solo la
+    primera: sin esto, el diagnóstico decía que todo estaba bien aunque la
+    base de otro cliente no conectara.
+    """
+    import asyncio
+
+    async def check(database: ErpDatabase) -> CheckResult:
+        label = f"Base del ERP: {database.name or database.code} ({database.code})"
+        if database.credentials_unreadable:
+            return CheckResult(
+                label=label,
+                ok=False,
+                detail="No se pueden leer las credenciales guardadas de esta base.",
+                remedy="Cambió la clave ERP_CREDENTIALS_KEY del .env. Vuelva a la "
+                "anterior o escriba de nuevo la contraseña en Administración → "
+                "Bases de datos.",
+            )
+        try:
+            result = await tester.test(database)
+        except Exception as error:  # noqa: BLE001 - se reporta al usuario final
+            return CheckResult(
+                label=label,
+                ok=False,
+                detail=f"{type(error).__name__}: {str(error)[:300]}",
+                remedy=_ERP_DATABASES_REMEDY,
+            )
+        return CheckResult(
+            label=label,
+            ok=result.ok,
+            detail=result.detail,
+            remedy="" if result.ok else _ERP_DATABASES_REMEDY,
+        )
+
+    return list(await asyncio.gather(*(check(database) for database in databases)))
+
+
+async def _registered_erp_database_checks(settings: Settings) -> list[CheckResult]:
+    """Las bases registradas en Administración, si ya hay tablas."""
+    from sqlalchemy.exc import SQLAlchemyError
+
+    from app.infrastructure.database.session import get_agent_sessionmaker
+    from app.modules.erp_databases.infrastructure.persistence.sqlalchemy_erp_database_repository import (  # noqa: E501
+        SqlAlchemyErpDatabaseRepository,
+    )
+    from app.modules.erp_databases.infrastructure.postgres_connection_tester import (
+        PostgresConnectionTester,
+    )
+    from app.shared.security.fernet_credential_cipher import FernetCredentialCipher
+
+    try:
+        cipher = FernetCredentialCipher(
+            settings.erp_credentials_key,
+            old_keys=[settings.erp_credentials_key_old],
+        )
+        repository = SqlAlchemyErpDatabaseRepository(get_agent_sessionmaker(), cipher)
+        databases = await repository.list_all()
+    except (SQLAlchemyError, ValueError):
+        # Instalación nueva (la tabla la crea el primer arranque) o sin clave:
+        # lo reporta el chequeo de la base del `.env`.
+        return []
+    return await erp_database_checks(databases, PostgresConnectionTester())
 
 
 def _check_config(*, pause: bool = True, report_file: Path | None = None) -> int:

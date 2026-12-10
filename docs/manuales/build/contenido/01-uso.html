@@ -1,0 +1,313 @@
+<section>
+<h2 id="s1">1. Qué es SAVI y qué puede hacer por usted</h2>
+<p><strong>SAVI</strong> es un asistente que conversa con usted como si fuera un compañero de trabajo que conoce el ERP de su empresa. Usted le escribe una pregunta en sus palabras y SAVI busca la información, la interpreta y se la explica con números, tablas y una lectura corta.</p>
+
+<h3>Lo que sí puede hacer</h3>
+<ul>
+  <li><strong>Consultar los datos de su empresa en el ERP:</strong> ventas, inventario, cartera, compras, contabilidad y otros módulos a los que tenga acceso.</li>
+  <li><strong>Explicarle cómo hacer algo en el ERP</strong>, por ejemplo "¿Cómo se anula una factura de venta?".</li>
+  <li><strong>Responder desde los documentos y sitios web de su empresa</strong> (políticas, procedimientos, precios publicados) y decirle de dónde sacó cada dato.</li>
+  <li><strong>Explicar términos del negocio</strong>, como "¿Qué es la UVT?".</li>
+  <li><strong>Leer imágenes</strong> que le adjunte, como una captura del ERP o una factura.</li>
+</ul>
+
+<h3>Lo que no hace</h3>
+<ul>
+  <li>No contesta temas que no tengan que ver con el ERP, con su empresa o con sus documentos (deportes, recetas, tareas escolares, etc.). Si le pregunta algo así, le va a decir amablemente que no puede ayudarle con eso.</li>
+  <li>No muestra datos personales, como teléfonos, documentos de identidad o correos electrónicos.</li>
+  <li>No modifica nada en el ERP: SAVI solo <strong>lee</strong> la información. No puede crear, cambiar ni borrar registros.</li>
+  <li>Solo le muestra lo que su usuario tiene permitido ver. Si no tiene acceso a un módulo, SAVI tampoco le muestra sus datos.</li>
+</ul>
+
+<div class="nota consejo"><strong>Consejo</strong>
+<p>Piense en SAVI como alguien muy rápido pero que no adivina. Cuanto más claro le diga qué quiere (período, producto, cliente), mejor le responde.</p></div>
+</section>
+
+<section>
+<h2 id="s2">2. Cómo entrar</h2>
+<ol class="pasos">
+  <li>Abra SAVI con el acceso directo del escritorio. Se abre la pantalla de inicio de sesión.</li>
+  <li>Escriba su <strong>usuario</strong> en el campo {1}. Es el mismo que usa en el ERP.</li>
+  <li>Escriba su <strong>contraseña</strong> en el campo {3}. Si quiere ver lo que escribe, toque el ojito {4}; tóquelo de nuevo para volver a ocultarla.</li>
+  <li>Toque <span class="btn">Entrar</span> {5}.</li>
+</ol>
+<figure class="media"><img src="imagenes/uso-01-login.png" alt="Pantalla de inicio de sesión con los campos numerados"><figcaption>Pantalla de inicio de sesión. El aviso {2} explica cómo agregar el código del cliente.</figcaption></figure>
+
+<h3>Si atiende a varios clientes</h3>
+<p>Algunas personas, como el equipo de soporte, atienden a más de una empresa. En ese caso escriba el usuario seguido de una arroba y el <strong>código del cliente</strong>, con este formato: <code>USUARIO@CODIGO</code>. Por ejemplo, <code>maria@MIEMPRESA</code>. El código se lo da su administrador.</p>
+<figure class="angosta"><img src="imagenes/uso-02-login-codigo.png" alt="Campo de usuario con un ejemplo de usuario más código de cliente"><figcaption>Ejemplo con el código del cliente después de la arroba.</figcaption></figure>
+<p>SAVI recuerda en este equipo los códigos que ya usó, y se los sugiere cuando escribe su usuario.</p>
+
+<div class="nota falla"><strong>Si algo falla</strong>
+<table>
+<thead><tr><th>Mensaje</th><th>Qué significa y qué hacer</th></tr></thead>
+<tbody>
+<tr><td>Ingrese usuario y contraseña.</td><td>Dejó un campo vacío. Complete los dos.</td></tr>
+<tr><td>No pudimos entrar. Revise el usuario, la contraseña y el código del cliente.</td><td>Algún dato está mal escrito. Revise mayúsculas, espacios y el código después de la arroba.</td></tr>
+<tr><td>No encontramos ese cliente. Revise el código después de la @.</td><td>El código del cliente no existe. Confírmelo con su administrador.</td></tr>
+<tr><td>Ese cliente está desactivado en SAVI. Avise a su administrador.</td><td>El código existe, pero ese cliente fue desactivado. Su administrador puede volver a activarlo.</td></tr>
+<tr><td>No pudimos conectar con la base de ese cliente. Pruebe de nuevo en unos minutos o avise a su administrador.</td><td>El código es correcto, pero SAVI no logra comunicarse con la base de datos de ese cliente (por ejemplo, el servidor está apagado). Espere unos minutos; si sigue, avise a su administrador.</td></tr>
+<tr><td>No pudimos conectarnos con SAVI. Revise su conexión e intente de nuevo.</td><td>Hay un problema de red entre su equipo y SAVI.</td></tr>
+<tr><td>SAVI no está respondiendo en este momento. Pruebe de nuevo en unos minutos.</td><td>El servicio está detenido o reiniciándose. Si sigue, avise a soporte.</td></tr>
+</tbody></table>
+<p>Si su cuenta está deshabilitada, o hubo demasiados intentos seguidos, SAVI se lo dice con el motivo y el tiempo de espera.</p></div>
+</section>
+
+<section>
+<h2 id="s3">3. Conozca la pantalla principal</h2>
+<figure><img src="imagenes/uso-03-pantalla.png" alt="Pantalla principal de SAVI con sus partes numeradas"><figcaption>Pantalla principal.</figcaption></figure>
+<ul class="leyenda">
+  <li><span class="n">1</span><strong>Nueva conversación.</strong> Empieza un tema desde cero.</li>
+  <li><span class="n">2</span><strong>Buscar conversaciones.</strong> Filtra su historial por palabras del título.</li>
+  <li><span class="n">3</span><strong>Lista de conversaciones.</strong> Están agrupadas por fecha: Hoy, Ayer, Últimos 7 días, Este mes y Anteriores. Debajo de cada título ve el cliente al que pertenece.</li>
+  <li><span class="n">4</span><strong>Mi consumo.</strong> Cuántas consultas hizo.</li>
+  <li><span class="n">5</span><strong>Su usuario.</strong> Toque su nombre para ver su perfil; el botón de la derecha cierra la sesión.</li>
+  <li><span class="n">6</span><strong>Apariencia.</strong> Cambia entre claro, oscuro o automático.</li>
+  <li><span class="n">7</span><strong>Sugerencias.</strong> Preguntas listas para tocar, según los módulos que tiene habilitados. El botón <span class="btn">Otras</span> muestra otras ideas.</li>
+  <li><span class="n">8</span><strong>Cliente.</strong> La empresa sobre la que va a preguntar.</li>
+  <li><span class="n">9</span><strong>Cuadro de mensaje.</strong> Aquí escribe su pregunta.</li>
+</ul>
+<p>Si su usuario es administrador, va a ver además el botón <span class="btn">Administración</span>. Las personas que no administran SAVI no lo ven.</p>
+</section>
+
+<section>
+<h2 id="s4">4. Hacer una pregunta</h2>
+<ol class="pasos">
+  <li>Elija el <strong>Cliente</strong> si atiende a más de uno (ver sección 11). Si trabaja con una sola empresa, ya viene elegida.</li>
+  <li>Escriba su pregunta en el cuadro {1}. Puede escribir como habla.</li>
+  <li>Apriete <kbd>Enter</kbd> o el botón de la flecha {4}. Para escribir en varias líneas use <kbd>Shift</kbd> + <kbd>Enter</kbd>.</li>
+  <li>Espere unos segundos. Va a ver qué está consultando SAVI y, enseguida, la respuesta. Si quiere cortarla, toque el botón <span class="btn">Detener</span>; la respuesta queda marcada como "Respuesta detenida".</li>
+</ol>
+<figure><img src="imagenes/uso-05-adjuntar.png" alt="Cuadro de mensaje con una pregunta escrita y una imagen adjunta"><figcaption>Cuadro de mensaje: texto {1}, clip para adjuntar {2}, imagen adjunta {3} y botón de enviar {4}.</figcaption></figure>
+
+<h3>Ejemplos por área</h3>
+<table>
+<thead><tr><th style="width:22%">Área</th><th>Puede preguntar</th></tr></thead>
+<tbody>
+<tr><td>Ventas</td><td>¿Cuánto facturamos en marzo de 2026?<br>¿Cómo vamos en ventas de junio de 2026 comparado con junio de 2025?<br>Muéstreme las ventas por mes de enero a marzo de 2026.</td></tr>
+<tr><td>Inventario</td><td>¿Cuántas unidades hay del producto X?<br>¿Qué productos tienen menos de 10 unidades en stock?<br>¿Cuál es el valor total del inventario actual?</td></tr>
+<tr><td>Cartera</td><td>¿Cuánto es la cartera vencida total?<br>Muéstreme la edad de cartera de clientes.<br>¿Qué pagos se recibieron esta semana?</td></tr>
+<tr><td>Compras</td><td>¿Cuánto compramos en marzo de 2026?<br>¿Qué órdenes de compra están pendientes?</td></tr>
+<tr><td>Contabilidad</td><td>¿Cuál fue el estado de resultados del mes pasado?<br>Muéstreme el balance general del último trimestre.</td></tr>
+<tr><td>Glosario</td><td>¿Qué es la UVT?<br>¿Qué significa CUFE?</td></tr>
+<tr><td>Cómo se hace en el ERP</td><td>¿Cómo se anula una factura de venta en el ERP?<br>¿Dónde registro una devolución de un cliente?</td></tr>
+<tr><td>Documentos de la empresa</td><td>¿Qué dice la política de descuentos sobre el tope sin autorización?</td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2 id="s5">5. Entender la respuesta</h2>
+<figure><img src="imagenes/uso-06-respuesta.png" alt="Respuesta de SAVI con tabla, lectura y botones"><figcaption>Una respuesta típica, con sus partes numeradas.</figcaption></figure>
+<ul class="leyenda">
+  <li><span class="n">1</span><strong>Qué consultó.</strong> Una etiqueta le dice de dónde salió la información: <em>Consultó el ERP</em>, <em>Consultó los documentos</em> o <em>Consultó el conocimiento del ERP</em>. Un "×2" indica que hizo más de una consulta.</li>
+  <li><span class="n">2</span><strong>Descargar.</strong> Baja la tabla a su equipo (sección 6).</li>
+  <li><span class="n">3</span><strong>La tabla.</strong> Los números ordenados en filas y columnas.</li>
+  <li><span class="n">4</span><strong>Lectura.</strong> Un resumen corto que explica qué significan los números: qué creció, qué bajó, qué llama la atención.</li>
+  <li><span class="n">5</span><strong>Copiar.</strong> Copia la respuesta para pegarla en otro lado.</li>
+  <li><span class="n">6</span><strong>Regenerar.</strong> Pide una respuesta nueva a la misma pregunta.</li>
+</ul>
+<p>Debajo de la respuesta también está el botón <span class="btn">Compartir</span>, que sirve para copiarla o enviarla (sección 9). No lo confunda con la flecha del cuadro de mensaje: esa envía su pregunta.</p>
+
+<h3>Fuentes: de dónde sale cada dato</h3>
+<p>Cuando SAVI responde con información de un documento o de un sitio web de su empresa, al final aparece el bloque <strong>Fuentes</strong>. Ahí ve el nombre del documento y las páginas usadas. Toque la fuente para abrir el documento, o la página web, y comprobar el dato por su cuenta.</p>
+<figure><img src="imagenes/con-08-cita.png" alt="Respuesta con el bloque Fuentes al final"><figcaption>La respuesta indica "Consultó los documentos" {2} y muestra las fuentes {1}.</figcaption></figure>
+
+<h3>Gráficos</h3>
+<p>Cuando conviene, SAVI muestra la información como un gráfico de barras, de líneas o de torta, además de la tabla. Si quiere uno, pídalo con claridad: "Muéstreme en un gráfico de barras…". No siempre es posible; si los datos no se prestan, SAVI le responde con la tabla.</p>
+
+<h3>Calificar una respuesta</h3>
+<p>Debajo de cada respuesta están los botones <span class="btn">Me sirvió</span> (pulgar arriba) y <span class="btn">No me sirvió</span> (pulgar abajo). Su opinión le sirve al equipo para mejorar SAVI.</p>
+<figure><img src="imagenes/uso-16-calificar.png" alt="Respuesta de SAVI con los botones de pulgar arriba y pulgar abajo marcados"><figcaption>Botones para calificar: <strong>Me sirvió</strong> {1} y <strong>No me sirvió</strong> {2}.</figcaption></figure>
+<ol class="pasos">
+  <li>Si la respuesta le sirvió, toque el pulgar arriba. Se guarda en el momento y aparece el aviso <em>¡Gracias!</em></li>
+  <li>Si no le sirvió, toque el pulgar abajo. Se abre una ventana que pregunta <em>¿Qué pasó?</em>: elija el motivo y, si quiere, cuéntenos más en el cuadro de comentario. Después toque <span class="btn">Enviar</span>.</li>
+  <li>Para cambiar de opinión, toque el otro botón. Para quitar su calificación, vuelva a tocar el que está marcado.</li>
+</ol>
+<figure class="media"><img src="imagenes/uso-17-calificar-motivo.png" alt="Ventana con el motivo del pulgar abajo y el cuadro de comentario"><figcaption>Ventana del pulgar abajo: motivo {1}, comentario opcional {2} y <span class="btn">Enviar</span> {3}.</figcaption></figure>
+<p>Los botones aparecen cuando la respuesta termina de generarse y solo en la versión vigente de la respuesta. No escriba datos personales ni claves en el comentario.</p>
+<div class="nota"><strong>Para administradores</strong>
+<p>En <strong>Administración &rarr; Feedback del piloto</strong> se ven todas las calificaciones con la pregunta y la respuesta, un resumen (porcentaje de positivas y motivo principal), filtros por calificación, motivo, fechas, modelo, usuario y comentario, y los botones <span class="btn">Exportar CSV</span> y <span class="btn">Exportar Excel (.xlsx)</span>. Al tocar una fila se abre el detalle completo.</p></div>
+<figure><img src="imagenes/admin-feedback-piloto.png" alt="Panel Feedback del piloto con resumen, filtros y tabla de calificaciones"><figcaption>Panel del administrador: resumen {1}, filtros {2}, tabla {3} y exportación {4}.</figcaption></figure>
+
+<div class="nota importante"><strong>Importante</strong>
+<p>Lea siempre la respuesta con ojo crítico. Si un número le sorprende, mire la etiqueta de qué consultó SAVI, repita la pregunta con más detalle o verifíquelo en el ERP.</p></div>
+</section>
+
+<section>
+<h2 id="s6">6. Descargar una tabla en Excel o CSV</h2>
+<ol class="pasos">
+  <li>En la respuesta, toque el botón <span class="btn">Descargar</span> que está arriba de la tabla.</li>
+  <li>Elija el formato: <strong>Excel (.xlsx)</strong> {1} para abrirlo en Excel, o <strong>CSV (para otros programas)</strong> {2}.</li>
+  <li>El archivo se guarda en la carpeta de descargas de su navegador.</li>
+</ol>
+<figure><img src="imagenes/uso-07-descargar.png" alt="Menú de descarga con las opciones Excel y CSV"><figcaption>Menú de descarga de una tabla.</figcaption></figure>
+<div class="nota consejo"><strong>Consejo</strong><p>Si va a trabajar los datos en Excel, elija <strong>Excel (.xlsx)</strong>: los números y los acentos se ven bien sin ningún paso extra.</p></div>
+</section>
+
+<section>
+<h2 id="s7">7. Adjuntar imágenes</h2>
+<p>Puede mostrarle a SAVI una imagen para que la lea y le ayude. Es útil para una pantalla del ERP que no entiende o para una factura.</p>
+<h3>Tres formas de adjuntar</h3>
+<ol class="pasos">
+  <li>Toque el <strong>clip</strong> {2} del cuadro de mensaje y elija la imagen en su equipo.</li>
+  <li>Arrastre la imagen desde una carpeta y suéltela sobre el cuadro de mensaje (aparece el aviso "Suelte las imágenes aquí").</li>
+  <li>Copie una captura de pantalla y, con el cursor en el cuadro de mensaje, apriete <kbd>Ctrl</kbd> + <kbd>V</kbd>.</li>
+</ol>
+<p>La imagen aparece en miniatura {3} sobre el texto. Si se equivocó, toque la <strong>x</strong> de la miniatura para quitarla. Después escriba su pregunta y envíela.</p>
+<h3>Qué conviene adjuntar y qué no</h3>
+<table>
+<thead><tr><th>Sí</th><th>No</th></tr></thead>
+<tbody>
+<tr><td>Capturas de pantallas del ERP, por ejemplo un mensaje de error.</td><td>Fotos o imágenes que no tengan que ver con el trabajo. SAVI no las analiza.</td></tr>
+<tr><td>Facturas o documentos comerciales que quiere revisar.</td><td>Imágenes de documentos de identidad, tarjetas o datos personales.</td></tr>
+<tr><td>Imágenes nítidas y completas.</td><td>Imágenes borrosas o cortadas.</td></tr>
+</tbody></table>
+<p><strong>Límites:</strong> hasta <strong>4 imágenes</strong> por mensaje, de hasta <strong>5 MB</strong> cada una, en formato PNG, JPG, WEBP o GIF.</p>
+<div class="nota falla"><strong>Si algo falla</strong>
+<ul>
+<li><em>“nombre” no es una imagen compatible. Use PNG, JPG, WEBP o GIF.</em> Guarde la imagen en uno de esos formatos.</li>
+<li><em>“nombre” pesa más de 5 MB.</em> Achique la imagen o recórtela.</li>
+<li><em>Puede adjuntar hasta 4 imágenes por mensaje.</em> Envíe el resto en otro mensaje.</li>
+</ul></div>
+</section>
+
+<section>
+<h2 id="s8">8. Preguntas de seguimiento, editar y regenerar</h2>
+<h3>Seguir la conversación</h3>
+<p>SAVI recuerda lo que hablaron en la misma conversación. Por eso puede preguntar "¿Y en abril?" o "¿Puede mostrarlo por producto?" sin repetir todo. Cada conversación está atada a un cliente; si quiere consultar a otro, empiece una conversación nueva.</p>
+<h3>Editar su último mensaje</h3>
+<p>Si se equivocó al escribir, o quiere cambiar el período, puede corregir el último mensaje.</p>
+<ol class="pasos">
+  <li>Pase el mouse por su mensaje y toque <span class="btn">Editar</span> {2}.</li>
+  <li>Cambie el texto y toque <span class="btn">Enviar</span>. Para dejarlo como estaba, toque <span class="btn">Cancelar</span> o apriete <kbd>Esc</kbd>.</li>
+</ol>
+<figure class="media"><img src="imagenes/uso-09-editar.png" alt="Botones Copiar y Editar debajo del mensaje del usuario"><figcaption>Botones debajo de su mensaje: Copiar {1} y Editar {2}.</figcaption></figure>
+<figure class="media"><img src="imagenes/uso-10-editando.png" alt="Mensaje en modo edición con los botones Cancelar y Enviar"><figcaption>Edición del mensaje: texto {1}, <span class="btn">Cancelar</span> {2} y <span class="btn">Enviar</span> {3}.</figcaption></figure>
+<h3>Regenerar una respuesta</h3>
+<p>Si una respuesta no le convence, toque <span class="btn">Regenerar</span> debajo de ella. SAVI vuelve a consultar y arma una respuesta nueva.</p>
+<div class="nota info"><strong>Para saber</strong><p>Al editar o regenerar, la versión anterior no se pierde. Aparecen flechas para ir a la versión anterior o a la siguiente, y un botón <em>← actual</em> para volver a la última.</p></div>
+</section>
+
+<section>
+<h2 id="s9">9. Copiar y compartir</h2>
+<ul>
+  <li><strong>Copiar:</strong> el botón <span class="btn">Copiar</span> debajo de cualquier mensaje lo copia al portapapeles.</li>
+  <li><strong>Compartir:</strong> el botón <span class="btn">Compartir</span> debajo de una respuesta abre un menú para copiar o enviar esa respuesta.</li>
+  <li><strong>Compartir conversación:</strong> el botón de arriba a la derecha abre el mismo menú para toda la conversación.</li>
+</ul>
+<figure><img src="imagenes/uso-08-compartir.png" alt="Menú de compartir con Copiar enlace, Imprimir y Más formatos"><figcaption>Menú de compartir: <strong>Copiar enlace</strong> {1}, <strong>Imprimir / Guardar como PDF</strong> {2} y <strong>Más formatos</strong> {3}.</figcaption></figure>
+<table>
+<thead><tr><th>Opción</th><th>Para qué sirve</th></tr></thead>
+<tbody>
+<tr><td>Copiar enlace</td><td>Copia un enlace a la conversación. <strong>Funciona para usted</strong> (con su usuario): no sirve para mostrársela a otra persona que no tenga acceso.</td></tr>
+<tr><td>Imprimir / Guardar como PDF</td><td>Abre la vista de impresión de su navegador. Elija "Guardar como PDF" para tener un archivo que puede mandar por correo.</td></tr>
+<tr><td>Más formatos</td><td>Despliega <strong>Página web (.html)</strong> y <strong>Texto con formato (.md)</strong>.</td></tr>
+<tr><td>Compartir… (Sistema)</td><td>Aparece solo en equipos que lo permiten. Usa las opciones de compartir del sistema.</td></tr>
+</tbody></table>
+<div class="nota consejo"><strong>Consejo</strong><p>Para mostrarle un resultado a alguien que no usa SAVI, lo más simple es guardar la respuesta como PDF.</p></div>
+</section>
+
+<section>
+<h2 id="s10">10. Sus conversaciones</h2>
+<p>Cada tema que habla con SAVI queda guardado como una conversación en la lista de la izquierda. SAVI les pone un nombre automáticamente, según de qué se habló. Una conversación nueva en la que todavía no envió ningún mensaje no aparece en la lista hasta que la use.</p>
+<figure class="media"><img src="imagenes/uso-11-menu-conversacion.png" alt="Menú de una conversación con Renombrar, Compartir y Eliminar"><figcaption>Menú de la conversación. Aparece al tocar los tres puntos que se ven al pasar el mouse sobre su título.</figcaption></figure>
+<h3>Renombrar</h3>
+<p>Toque los tres puntos de la conversación y elija <strong>Renombrar</strong> {1}. Escriba el nombre y apriete <kbd>Enter</kbd> (<kbd>Esc</kbd> cancela). Una conversación que renombró a mano conserva su nombre: SAVI ya no se lo cambia.</p>
+<h3>Eliminar</h3>
+<p>Elija <strong>Eliminar</strong> {3}. SAVI le pide confirmar: <em>“Se eliminará … Esta acción no se puede deshacer.”</em> Confirme solo si está segura o seguro.</p>
+<h3>Buscar</h3>
+<p>Escriba una palabra en <strong>Buscar conversaciones</strong>. La lista se acorta a las que la contienen en el título, sin importar mayúsculas ni tildes. Para volver a ver todas, toque <span class="btn">Ver todas</span> o borre el texto.</p>
+<figure class="media"><img src="imagenes/uso-12-buscar.png" alt="Búsqueda de conversaciones con la palabra ventas"><figcaption>Búsqueda: campo {1} y resultados {2}.</figcaption></figure>
+</section>
+
+<section>
+<h2 id="s11">11. Cambiar de cliente o de base de datos</h2>
+<p>Cada <strong>cliente</strong> es una empresa con su propia información en el ERP. SAVI trabaja con un solo cliente por conversación, y lo ve arriba de la conversación como "Cliente: …".</p>
+<ol class="pasos">
+  <li>Toque <span class="btn">Nueva conversación</span>.</li>
+  <li>En el selector <strong>Cliente</strong> {1} elija la empresa. Puede escribir parte del nombre para buscarla.</li>
+  <li>Escriba su pregunta. A partir de ahí, la conversación queda con ese cliente.</li>
+</ol>
+<figure><img src="imagenes/uso-04-cliente.png" alt="Selector de cliente desplegado con tres opciones"><figcaption>Selector de cliente. La opción marcada "su sesión" es la del usuario con el que entró.</figcaption></figure>
+<div class="nota importante"><strong>Importante</strong><p>Elija el cliente <strong>antes</strong> de enviar el primer mensaje. Una vez enviado, esa conversación no cambia de cliente. Solo ve los clientes a los que su usuario tiene acceso.</p></div>
+</section>
+
+<section>
+<h2 id="s12">12. Mi consumo y apariencia</h2>
+<h3>Mi consumo</h3>
+<p>Toque <strong>Mi consumo</strong> en el menú de la izquierda. Se abre su perfil con la cantidad de consultas que hizo. Con los botones <span class="btn">Hoy</span>, <span class="btn">Ayer</span>, <span class="btn">7 días</span>, <span class="btn">30 días</span>, <span class="btn">90 días</span> o <span class="btn">Personalizado</span> elija el período.</p>
+<figure><img src="imagenes/uso-14-consumo.png" alt="Perfil del usuario con la sección Mi consumo"><figcaption>Perfil y consumo: módulos habilitados {1}, período {2} y consultas realizadas {3}.</figcaption></figure>
+<p>En el perfil también ve su usuario, el cliente actual y los <strong>módulos habilitados</strong>: son los que SAVI le deja consultar.</p>
+<h3>Apariencia</h3>
+<p>El botón <strong>Apariencia</strong> (abajo a la izquierda) cambia el aspecto de SAVI cada vez que lo toca: <em>automática</em> (sigue la configuración de su equipo), <em>clara</em> u <em>oscura</em>. Se recuerda en ese equipo.</p>
+<figure class="angosta"><img src="imagenes/uso-13-apariencia.png" alt="SAVI con la apariencia clara"><figcaption>El botón {1} indica el modo actual.</figcaption></figure>
+</section>
+
+<section>
+<h2 id="s13">13. Si algo no sale como esperaba</h2>
+<table>
+<thead><tr><th style="width:38%">Lo que ve</th><th>Qué significa y qué hacer</th></tr></thead>
+<tbody>
+<tr><td>El asistente no está disponible en este momento. Avise a su administrador.</td><td>SAVI no puede conectarse con el proveedor de inteligencia artificial (por ejemplo, falta saldo o la clave venció). Usted no puede resolverlo: avise a su administrador.</td></tr>
+<tr><td>No pude completar la respuesta. Pruebe de nuevo en un momento.</td><td>Hubo un problema pasajero. Espere un minuto y repita la pregunta, o toque <span class="btn">Regenerar</span>.</td></tr>
+<tr><td>Sin acceso — Esta sección requiere acceso al módulo …</td><td>Su usuario no tiene habilitado ese módulo del ERP. Pídaselo al administrador del ERP.</td></tr>
+<tr><td>No encontré registros con ese nombre / No encontré datos para ese período.</td><td>SAVI buscó y no halló nada. Revise el nombre, el código del producto o el período, o pruebe con otras palabras.</td></tr>
+<tr><td>El servicio de inteligencia artificial está saturado en este momento.</td><td>El proveedor de inteligencia artificial recibió demasiadas consultas o tuvo una falla pasajera, y SAVI ya reintentó. Espere un minuto y toque <span class="btn">Regenerar</span>.</td></tr>
+<tr><td>El proveedor de inteligencia artificial no quiso responder esta consulta.</td><td>El proveedor bloqueó la respuesta. Reformule la pregunta con otras palabras.</td></tr>
+<tr><td>No pude completar la respuesta por un problema interno.</td><td>Toque <span class="btn">Regenerar</span>. Si se repite, avise a soporte con el <strong>código de soporte</strong> que aparece debajo del mensaje: con él se encuentra la causa.</td></tr>
+<tr><td>Una respuesta que no se parece a lo que esperaba</td><td>Agregue el período, el producto o el cliente a la pregunta. Si sigue igual, avise a soporte con una captura.</td></tr>
+</tbody></table>
+<figure class="media"><img src="imagenes/uso-15-sin-acceso.png" alt="Pantalla Sin acceso"><figcaption>Pantalla que aparece cuando falta el permiso de un módulo.</figcaption></figure>
+</section>
+
+<section>
+<h2 id="s14">14. Consejos para preguntar mejor</h2>
+<ul>
+  <li><strong>Diga el período.</strong> "Ventas de marzo de 2026" es mejor que "ventas".</li>
+  <li><strong>Nombre el producto, cliente o concepto</strong> con el nombre o el código tal como está en el ERP.</li>
+  <li><strong>Una cosa por vez.</strong> Si necesita varias, pídalas en mensajes separados: es más fácil de leer.</li>
+  <li><strong>Pida comparaciones</strong> cuando quiera contexto: "comparado con el mismo mes del año pasado".</li>
+  <li><strong>Use el seguimiento.</strong> Empiece con algo general y afínelo: "¿Y por producto?".</li>
+  <li><strong>Si no sabe cómo preguntar</strong>, escriba "¿Qué módulos del ERP puedo consultar?" o "Explíqueme qué cosas puede hacer".</li>
+</ul>
+<table>
+<thead><tr><th>Mejor así</th><th>Menos útil</th></tr></thead>
+<tbody>
+<tr><td>¿Cuánto facturamos en marzo de 2026?</td><td>¿Cuánto vendimos?</td></tr>
+<tr><td>¿Cuántas unidades hay del tornillo MAD 6 * 2?</td><td>¿Hay tornillos?</td></tr>
+<tr><td>Muéstreme las ventas por mes de enero a marzo de 2026.</td><td>Deme las ventas.</td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2 id="s15">15. Tabla rápida de preguntas de ejemplo</h2>
+<table class="larga">
+<thead><tr><th style="width:24%">Quiero saber…</th><th>Pregunta</th></tr></thead>
+<tbody>
+<tr><td>Cuánto facturé</td><td>¿Cuánto facturamos en marzo de 2026?</td></tr>
+<tr><td>Cómo voy contra el año pasado</td><td>¿Cómo vamos en ventas de junio de 2026 comparado con junio de 2025?</td></tr>
+<tr><td>Ventas mes a mes</td><td>Muéstreme las ventas por mes de enero a marzo de 2026.</td></tr>
+<tr><td>Existencias de un producto</td><td>¿Cuántas unidades hay del tornillo MAD 6 * 2?</td></tr>
+<tr><td>Faltantes</td><td>¿Qué productos tienen menos de 10 unidades en stock?</td></tr>
+<tr><td>Valor del inventario</td><td>¿Cuál es el valor total del inventario actual?</td></tr>
+<tr><td>Cartera vencida</td><td>¿Cuánto es la cartera vencida total?</td></tr>
+<tr><td>Antigüedad de la cartera</td><td>Muéstreme la edad de cartera de clientes.</td></tr>
+<tr><td>Compras</td><td>¿Cuánto compramos en marzo de 2026?</td></tr>
+<tr><td>Contabilidad</td><td>¿Cuál fue el estado de resultados del mes pasado?</td></tr>
+<tr><td>Un término</td><td>¿Qué es la UVT?</td></tr>
+<tr><td>Un procedimiento del ERP</td><td>¿Cómo se anula una factura de venta en el ERP?</td></tr>
+<tr><td>Una política de la empresa</td><td>¿Qué dice la política de devolución de mercancía sobre el plazo?</td></tr>
+<tr><td>Qué puedo consultar</td><td>¿Qué módulos del ERP puedo consultar?</td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2 id="s16">16. Preguntas frecuentes</h2>
+<div class="faq"><h4>¿SAVI puede cambiar algo en el ERP?</h4><p>No. SAVI solo lee la información. No crea, modifica ni elimina registros.</p></div>
+<div class="faq"><h4>¿Por qué no me muestra el teléfono o el correo de un cliente?</h4><p>SAVI no muestra datos personales (teléfonos, documentos de identidad, correos) para proteger a las personas.</p></div>
+<div class="faq"><h4>¿Por qué no me contesta una pregunta sobre otro tema?</h4><p>SAVI solo responde sobre el ERP, los datos y los documentos de su empresa. Está pensado así a propósito.</p></div>
+<div class="faq"><h4>Mi compañero ve datos que yo no veo. ¿Por qué?</h4><p>Cada usuario tiene sus propios módulos habilitados en el ERP. SAVI respeta esos permisos. Si necesita un módulo, pídaselo al administrador del ERP.</p></div>
+<div class="faq"><h4>¿Se guardan mis conversaciones?</h4><p>Sí, quedan en su lista hasta que las elimine. Otras personas no ven sus conversaciones.</p></div>
+<div class="faq"><h4>La respuesta tarda mucho. ¿Qué hago?</h4><p>Las consultas grandes pueden demorar. Si pasan más de un par de minutos, toque <span class="btn">Detener</span> y pruebe con una pregunta más acotada (un mes en lugar de un año).</p></div>
+<div class="faq"><h4>¿Puedo usar SAVI desde el celular?</h4><p>La pantalla se adapta a pantallas chicas, con un menú que se abre desde el botón de arriba. Pídale a su administrador la dirección de acceso desde su red.</p></div>
+</section>

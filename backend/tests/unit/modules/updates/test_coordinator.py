@@ -398,3 +398,42 @@ async def test_startup_settles_the_attempt_the_watcher_left() -> None:
     # Una segunda vez no repite el aviso.
     assert new.settle_previous_install() is None
     assert len(history.records) == 1
+
+
+def _record(from_version: str, to_version: str, outcome: InstallOutcome) -> InstallRecord:
+    return InstallRecord(
+        attempt_id=f"{from_version}-{to_version}",
+        from_version=ReleaseVersion.parse(from_version),
+        to_version=ReleaseVersion.parse(to_version),
+        started_at=NOW,
+        finished_at=NOW,
+        outcome=outcome,
+        exit_code=1 if outcome is InstallOutcome.FAILED else 0,
+    )
+
+
+def test_a_failed_attempt_from_an_older_version_is_no_longer_announced() -> None:
+    # Visto en un equipo: falló la actualización de rc.5 a rc.6 y después se
+    # instaló la 1.6.3 a mano. Seguía saliendo "SAVI sigue en v1.4.0-rc.5" a
+    # todos los usuarios, con SAVI ya en la 1.6.3.
+    history = FakeHistory()
+    history.append(_record("v1.4.0-rc.5", "v1.4.0-rc.6", InstallOutcome.FAILED))
+
+    assert _coordinator("v1.6.3", history=history).snapshot().last_install is None
+
+
+def test_a_success_for_another_version_is_no_longer_announced() -> None:
+    history = FakeHistory()
+    history.append(_record("v1.3.2", "v1.4.0", InstallOutcome.INSTALLED))
+
+    assert _coordinator("v1.6.3", history=history).snapshot().last_install is None
+
+
+def test_the_result_that_describes_the_running_version_is_still_announced() -> None:
+    failed = FakeHistory()
+    failed.append(_record("v1.3.2", "v1.4.0", InstallOutcome.FAILED))
+    installed = FakeHistory()
+    installed.append(_record("v1.3.2", "v1.4.0", InstallOutcome.INSTALLED))
+
+    assert _coordinator("v1.3.2", history=failed).snapshot().last_install is not None
+    assert _coordinator("v1.4.0", history=installed).snapshot().last_install is not None

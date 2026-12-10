@@ -94,6 +94,12 @@ def _title(query: SemanticQuery, entity: SemanticEntity) -> str:
         if f.campo == "id" or f.campo.endswith("_id"):
             # Un id interno no le dice nada al usuario ("Tercero id 41").
             continue
+        named = (
+            dict(filter_def.title_by_value) if (filter_def := entity.filters.get(f.campo)) else {}
+        )
+        if isinstance(f.valor, str) and f.valor.strip().lower() in named:
+            parts.append(named[f.valor.strip().lower()])
+            continue
         field = entity.fields.get(f.campo)
         label = field.label if field is not None else f.campo.replace("_", " ").capitalize()
         if isinstance(f.valor, bool):

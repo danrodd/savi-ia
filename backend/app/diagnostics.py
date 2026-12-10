@@ -31,6 +31,8 @@ class Report:
     generated_at: str
     app_version: str
     results: list[CheckResult] = field(default_factory=list["CheckResult"])
+    # Dónde queda el `savi.log`: es lo primero que pide soporte.
+    log_path: str = ""
 
     @property
     def failures(self) -> int:
@@ -39,6 +41,8 @@ class Report:
     def as_text(self) -> str:
         """Versión de consola, para el log y para el modo sin navegador."""
         lines = [f"SAVI {self.app_version}", f"Configuración leída de: {self.env_path}"]
+        if self.log_path:
+            lines.append(f"Registro (log): {self.log_path}")
         for r in self.results:
             mark = "[OK]   " if r.ok else "[FALLA]"
             lines.append(f"{mark} {r.label}: {r.detail}")
@@ -144,7 +148,13 @@ def render_html(report: Report) -> str:
         f"<p>{html.escape(report.generated_at)}</p></header>"
         f'<div class="summary {summary_class}">{html.escape(summary)}</div>'
         f"<ul>{''.join(rows)}</ul>"
-        f"<footer>Configuración leída de <code>{html.escape(report.env_path)}</code></footer>"
+        f"<footer>Configuración leída de <code>{html.escape(report.env_path)}</code>"
+        + (
+            f"<br>Registro (log): <code>{html.escape(report.log_path)}</code>"
+            if report.log_path
+            else ""
+        )
+        + "</footer>"
         "</div></body></html>"
     )
 

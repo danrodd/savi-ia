@@ -50,3 +50,18 @@ def test_new_entities_have_a_spanish_title() -> None:
     title = _title_for({"entidad": "devoluciones_venta", "modo": "detalle"})
 
     assert title == "Devoluciones en venta"
+
+
+def test_the_side_of_the_debt_reads_as_business_language() -> None:
+    # En la revisión del 2026-12-10 salió "Cartera · Lado con clientes".
+    title = _title_for(
+        {
+            "entidad": "cartera",
+            "modo": "agregado",
+            "metricas": ["saldo"],
+            "dimensiones": ["tercero"],
+            "filtros": [{"campo": "lado", "op": "contiene", "valor": "clientes"}],
+        }
+    )
+
+    assert title == "Cartera · Por cobrar a clientes"
