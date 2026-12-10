@@ -34,7 +34,7 @@ export type ModuleCode = (typeof M)[keyof typeof M]
 /** Etiqueta legible para la UI — usa en chips, sidebar, perfil. */
 export const MODULE_LABELS: Record<ModuleCode, string> = {
   CONTABILIDAD: 'Contabilidad',
-  'NÓMINA': 'Nómina',
+  NÓMINA: 'Nómina',
   INVENTARIO: 'Inventario',
   CUENTACOBRAR: 'Cuentas por cobrar',
   CUENTAPAGAR: 'Cuentas por pagar',
@@ -48,5 +48,5 @@ export const MODULE_LABELS: Record<ModuleCode, string> = {
   TERCERO: 'Terceros',
   EMPRESA: 'Empresa',
   GENERAL: 'General',
-  'BÚSQUEDA': 'Búsqueda',
+  BÚSQUEDA: 'Búsqueda',
 }

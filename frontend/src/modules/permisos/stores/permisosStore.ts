@@ -13,9 +13,9 @@
  * - El polling y el reload-por-403 viven en composables aparte;
  *   acá solo está la API pura de estado + carga.
  */
-import { computed, ref } from 'vue'
 
 import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
 
 import { STORAGE_KEYS } from '@/lib/storageKeys'
 import { useAuthStore } from '@/modules/auth/stores/authStore'

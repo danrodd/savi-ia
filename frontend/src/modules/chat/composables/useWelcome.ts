@@ -9,12 +9,12 @@
  *
  * La aleatoriedad se semilla al mount (refresh manual via `reshuffle`).
  */
-import { computed, ref, type ComputedRef } from 'vue'
+import { type ComputedRef, computed, ref } from 'vue'
 
 import { firstNameOf } from '@/lib/personName'
 import { useAuthStore } from '@/modules/auth/stores/authStore'
 import { MODULE_LABELS, type ModuleCode, usePermisosStore } from '@/modules/permisos'
-import { SUGGESTIONS, type ChatSuggestion } from '../suggestions'
+import { SUGGESTIONS } from '../suggestions'
 
 interface PreparedSuggestion {
   module: ModuleCode | null
@@ -60,7 +60,9 @@ export function useWelcome(visibleCount: number = DEFAULT_VISIBLE): WelcomeState
     seed.value++
   }
 
-  const firstName = computed(() => firstNameOf(authStore.user?.full_name, authStore.user?.login ?? ''))
+  const firstName = computed(() =>
+    firstNameOf(authStore.user?.full_name, authStore.user?.login ?? ''),
+  )
 
   const greeting = computed(() => {
     const name = firstName.value
@@ -95,8 +97,8 @@ export function useWelcome(visibleCount: number = DEFAULT_VISIBLE): WelcomeState
       labels.length === 1
         ? labels[0]
         : labels.length === 2
-        ? `${labels[0]} y ${labels[1]}`
-        : `${labels.slice(0, -1).join(', ')} y ${labels[labels.length - 1]}`
+          ? `${labels[0]} y ${labels[1]}`
+          : `${labels.slice(0, -1).join(', ')} y ${labels[labels.length - 1]}`
     return `Como ${role}, puede consultarme sobre ${moduleListing}.`
   })
 

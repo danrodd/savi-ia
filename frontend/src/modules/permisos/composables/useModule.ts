@@ -7,7 +7,7 @@
  * (por polling o por reload 403), todo lo que use este composable se
  * recalcula.
  */
-import { computed, toValue, type ComputedRef, type MaybeRefOrGetter } from 'vue'
+import { type ComputedRef, computed, type MaybeRefOrGetter, toValue } from 'vue'
 
 import type { ModuleCode } from '../constants'
 import { usePermisosStore } from '../stores/permisosStore'

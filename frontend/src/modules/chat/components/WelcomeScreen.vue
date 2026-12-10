@@ -11,8 +11,9 @@
  * Click en un pin → emite `suggest` con el prompt; el padre lo manda
  * por el flujo normal de envío.
  */
-import BrandMark from './BrandMark.vue'
+
 import { useWelcome } from '../composables/useWelcome'
+import BrandMark from './BrandMark.vue'
 
 defineEmits<{
   suggest: [text: string]

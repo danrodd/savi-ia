@@ -1805,10 +1805,41 @@ begin
                          'ejecutar este instalador y elija "Modificar la configuración".');
 end;
 
+{ Deja la carpeta del CLI escribible solo por administradores.
+
+  Las carpetas nuevas de ProgramData heredan "Usuarios: crear archivos", y
+  esta está en el PATH del sistema y SAVI la pone primera en el suyo: un
+  usuario cualquiera podía dejar ahí un node.exe o un git.exe falso y SAVI
+  lo ejecutaba con la cuenta de quien lo abriera. Corre en cada instalación
+  y actualización, así que también corrige los equipos ya instalados.
+
+  Por SID y no por nombre: en un Windows en español el grupo se llama
+  "Administradores". OWNER RIGHTS en lectura le quita al dueño de un archivo
+  plantado el permiso implícito de volver a darse escritura. }
+procedure LockDownNpmPrefix();
+var
+  Prefix: String;
+  ResultCode: Integer;
+begin
+  Prefix := NpmGlobalPrefix();
+  if not ForceDirectories(Prefix) then
+    Exit;
+  if not Exec('icacls.exe', '"' + Prefix + '" /inheritance:r /grant:r ' +
+              '*S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F ' +
+              '*S-1-5-32-545:(OI)(CI)RX *S-1-3-4:(OI)(CI)RX /Q',
+              '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+    Log('No se pudieron ajustar los permisos de ' + Prefix + ' (código ' +
+        IntToStr(ResultCode) + ').');
+  { Lo que ya había adentro pasa a heredar solo de la carpeta. }
+  Exec('icacls.exe', '"' + Prefix + '\*" /reset /T /C /Q',
+       '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
+    LockDownNpmPrefix();
     InstallPrerequisites();
     WriteEnvFile();
     VerifyInstallation();
