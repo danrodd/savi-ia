@@ -233,6 +233,43 @@ def test_credentials_biometrics_and_sensitive_data_are_prohibited(sql: str) -> N
         _valida(sql)
 
 
+@pytest.mark.parametrize(
+    "sql",
+    [
+        # Pedir la fila entera trae todas sus columnas, la clave incluida, sin
+        # nombrar ninguna: la regla por nombre de columna no la ve.
+        'SELECT row_to_json(u) FROM "Seguridad"."Usuario" u LIMIT 5',
+        'SELECT to_jsonb(u) FROM "Seguridad"."Usuario" u LIMIT 5',
+        'SELECT u FROM "Seguridad"."Usuario" u LIMIT 5',
+        'SELECT CAST(u AS TEXT) FROM "Seguridad"."Usuario" u LIMIT 5',
+        'SELECT "codigo" FROM "Seguridad"."Usuario" u WHERE u::text LIKE \'%a%\' LIMIT 5',
+        'SELECT row_to_json("Usuario") FROM "Seguridad"."Usuario" LIMIT 5',
+        'SELECT row_to_json(s) FROM (SELECT * FROM "Seguridad"."Usuario") s LIMIT 5',
+        'WITH x AS (SELECT * FROM "Seguridad"."Usuario") SELECT json_agg(x) FROM x LIMIT 5',
+        'SELECT to_json(ROW(u.*)) FROM "Seguridad"."Usuario" u LIMIT 5',
+        'SELECT (u).codigo FROM "Seguridad"."Usuario" u LIMIT 5',
+    ],
+)
+def test_the_whole_row_cannot_be_requested(sql: str) -> None:
+    with pytest.raises(AstValidationError, match="fila completa"):
+        _valida(sql)
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        # Una columna que se llama como la tabla, calificada, es una columna.
+        'SELECT f."tercero" FROM "Ventas"."Factura" f JOIN "Tercero"."Tercero" t '
+        'ON t."id" = f."tercero" LIMIT 5',
+        'SELECT "codigo" FROM "Seguridad"."Usuario" u WHERE EXISTS '
+        '(SELECT s.* FROM "Inventario"."Almacen" s WHERE s."id" = u."id") LIMIT 5',
+        'SELECT COUNT(*) FROM "Ventas"."Factura" LIMIT 1',
+    ],
+)
+def test_columns_named_like_a_table_still_work_when_qualified(sql: str) -> None:
+    assert _valida(sql)
+
+
 # ── Rangos de fechas ─────────────────────────────────────────────────────
 
 

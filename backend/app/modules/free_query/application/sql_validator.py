@@ -176,6 +176,7 @@ def validate_and_normalize(sql: str, policy: FreeQueryPolicy) -> str:
     _reject_select_star_top_level(root)
     _reject_dangerous_functions(root)
     _reject_system_catalogs(root)
+    _reject_whole_row_references(root)
     _reject_prohibited_data(root)
     _check_subquery_depth(root, policy)
     _make_date_ranges_inclusive(root)
@@ -292,6 +293,46 @@ def _tables_by_alias(select: exp.Select) -> dict[str, tuple[str, str]]:
         key = (str(table.db or "").lower(), str(table.name or "").lower())
         tables[str(table.alias_or_name).lower()] = key
     return tables
+
+
+WHOLE_ROW_MESSAGE = (
+    "No se puede pedir la fila completa de una tabla (`alias`, `row_to_json(alias)`, "
+    "`alias.*`, `alias::text`): lista las columnas que necesitas. Si es una columna "
+    "que se llama igual que la tabla o el alias, califícala: `alias.columna`."
+)
+
+
+def _row_sources(root: exp.Select) -> set[str]:
+    """Nombres con los que Postgres deja referirse a una fila entera: alias de
+    tablas (o el nombre, si no tiene alias), de subconsultas y de CTE."""
+    sources: set[str] = set()
+    for table in root.find_all(exp.Table):
+        sources.add(str(table.alias_or_name).lower())
+    for subquery in root.find_all(exp.Subquery):
+        if subquery.alias:
+            sources.add(subquery.alias.lower())
+    for cte in root.find_all(exp.CTE):
+        if cte.alias:
+            sources.add(cte.alias.lower())
+    return sources
+
+
+def _reject_whole_row_references(root: exp.Select) -> None:
+    """`row_to_json(u)`, `u::text` o `SELECT u` traen TODAS las columnas de la
+    fila sin nombrar ninguna, así que la regla por nombre de columna no ve la
+    clave que viaja adentro. Un nombre de columna sin calificar que coincide
+    con una fuente del FROM se rechaza; si de verdad era una columna, el modelo
+    la califica y pasa."""
+    sources = _row_sources(root)
+    for column in root.find_all(exp.Column):
+        if isinstance(column.this, exp.Star):
+            # `u.*` en la raíz ya lo rechaza otra regla; dentro de un EXISTS
+            # no devuelve nada.
+            if column.find_ancestor(exp.Exists) is None:
+                raise AstValidationError(WHOLE_ROW_MESSAGE)
+            continue
+        if not column.table and column.name.lower() in sources:
+            raise AstValidationError(WHOLE_ROW_MESSAGE)
 
 
 def _reject_prohibited_data(root: exp.Select) -> None:
