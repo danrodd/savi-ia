@@ -22,6 +22,7 @@ from app.modules.catalog_gaps.application.build_report import question_key
 from app.modules.catalog_gaps.application.csv_export import build_gaps_csv
 from app.modules.catalog_gaps.application.use_cases import GetCatalogGapsUseCase
 from app.modules.catalog_gaps.domain.value_objects import GapKind
+from app.modules.catalog_gaps.infrastructure import sqlalchemy_gap_reader as gap_reader
 from app.modules.catalog_gaps.infrastructure.http.routes import period
 from app.modules.catalog_gaps.infrastructure.sqlalchemy_gap_reader import (
     SqlAlchemyGapEventReader,
@@ -185,6 +186,38 @@ async def test_failed_queries_and_query_limit_are_their_own_kinds(session: Async
         "Contabilidad.PlanContable": 1,
         "CuentaPagar.Nope": 1,
     }
+
+
+async def test_a_query_that_cannot_be_read_still_shows_as_failed(session: AsyncSession) -> None:
+    # Comilla sin cerrar: tumbaba la página entera con un 500.
+    conversation = _conversation(session, _MINE)
+    await session.flush()
+    _user(session, conversation, "¿Qué facturas vencen hoy?", 5)
+    _audit(session, conversation, 'SELECT \'abc FROM "CuentaCobrar"."Factura"', "db_error", 4)
+    await session.commit()
+
+    report = await _report(session)
+
+    assert [(g.question, g.kinds, g.tables) for g in report.gaps] == [
+        ("¿Qué facturas vencen hoy?", (GapKind.FAILED_QUERY,), ())
+    ]
+
+
+async def test_past_the_row_cap_the_newest_questions_are_kept(
+    session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Con un periodo enorme, lo que se descarta es lo más viejo, no lo de ayer.
+    monkeypatch.setattr(gap_reader, "_MAX_ROWS", 2)
+    for i, minutes_ago in enumerate((300, 200, 100)):
+        conversation = _conversation(session, _MINE)
+        await session.flush()
+        _user(session, conversation, f"pregunta {i}", minutes_ago)
+        _audit(session, conversation, _PLAN, "ok", minutes_ago - 1)
+    await session.commit()
+
+    report = await _report(session)
+
+    assert sorted(g.question for g in report.gaps) == ["pregunta 1", "pregunta 2"]
 
 
 async def test_other_databases_and_deleted_conversations_stay_out(session: AsyncSession) -> None:

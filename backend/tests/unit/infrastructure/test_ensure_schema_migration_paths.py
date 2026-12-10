@@ -35,7 +35,11 @@ from sqlalchemy import create_engine, inspect, text
 
 from alembic import command
 from app.infrastructure.config.settings import Settings, get_settings
-from app.infrastructure.database.bootstrap import SchemaNewerThanAppError, ensure_schema
+from app.infrastructure.database.bootstrap import (
+    SchemaNewerThanAppError,
+    ensure_schema,
+    schema_newer_than_app,
+)
 from app.paths import resource_dir
 
 
@@ -384,3 +388,21 @@ def test_a_database_left_by_a_newer_version_says_so_instead_of_failing_blind(
         ensure_schema(settings)
 
     assert caught.value.revision == "ffffffffffff"
+
+
+def test_the_diagnosis_names_the_migration_the_app_does_not_know(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """El diagnóstico decía "Conexión correcta" con una base de una versión más
+    nueva: la conexión andaba, pero SAVI no arrancaba."""
+    db_path = tmp_path / "diagnosis.db"
+    settings = _settings_for(db_path, monkeypatch)
+    ensure_schema(settings)
+    engine = create_engine(f"sqlite:///{db_path.as_posix()}")
+    try:
+        with engine.begin() as conn:
+            assert schema_newer_than_app(settings, conn) is None
+            conn.execute(text("UPDATE alembic_version SET version_num = 'ffffffffffff'"))
+            assert schema_newer_than_app(settings, conn) == "ffffffffffff"
+    finally:
+        engine.dispose()

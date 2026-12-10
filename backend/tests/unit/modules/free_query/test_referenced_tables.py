@@ -57,6 +57,13 @@ def test_an_unreadable_query_gives_no_tables() -> None:
     assert referenced_tables("SELEC esto no es sql") == []
 
 
+def test_a_query_that_cannot_even_be_tokenized_gives_no_tables() -> None:
+    # Comilla o `$$` sin cerrar: sqlglot falla antes de leer la sintaxis, con
+    # `TokenError`. Son justo las consultas libres que quedan como fallidas.
+    assert referenced_tables('SELECT \'abc FROM "Venta"."Factura"') == []
+    assert referenced_tables("SELECT $$x") == []
+
+
 def test_the_list_is_capped() -> None:
     joins = " ".join(f'JOIN "S"."T{i}" t{i} ON TRUE' for i in range(MAX_TABLES + 5))
 

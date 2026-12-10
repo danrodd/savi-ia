@@ -12,7 +12,6 @@ que escribe el modelo (a veces la resume o le suma lo de turnos anteriores).
 
 from __future__ import annotations
 
-import re
 from bisect import bisect_right
 from collections.abc import Iterable, Sequence
 from datetime import datetime
@@ -28,12 +27,16 @@ from app.modules.conversations.infrastructure.persistence.models.conversation_mo
     ConversationModel,
     MessageModel,
 )
-from app.modules.free_query.application.referenced_tables import referenced_tables
+from app.modules.free_query.application.referenced_tables import (
+    reads_only_the_catalog,
+    referenced_tables,
+)
 from app.modules.free_query.infrastructure.models import AuditQueryModel
 
-_SCHEMA_LOOKUP = re.compile(r"\binformation_schema\b", re.IGNORECASE)
 _DATA_TOOLS = ("consultar_datos", "consultar_libre")
 # Tope de filas leídas por periodo: protege la consulta si el periodo es enorme.
+# Cada consulta lee de la más nueva a la más vieja, así que lo que el tope deja
+# afuera es lo más viejo, no lo de ayer.
 _MAX_ROWS = 20_000
 
 
@@ -112,7 +115,7 @@ class SqlAlchemyGapEventReader(GapEventReader):
                 .where(
                     *owned, AuditQueryModel.created_at >= start, AuditQueryModel.created_at < end
                 )
-                .order_by(AuditQueryModel.created_at)
+                .order_by(AuditQueryModel.created_at.desc())
                 .limit(_MAX_ROWS)
             )
         ).all()
@@ -130,7 +133,7 @@ class SqlAlchemyGapEventReader(GapEventReader):
                     MessageModel.created_at >= start,
                     MessageModel.created_at < end,
                 )
-                .order_by(MessageModel.created_at)
+                .order_by(MessageModel.created_at.desc())
                 .limit(_MAX_ROWS)
             )
         ).all()
@@ -148,6 +151,7 @@ class SqlAlchemyGapEventReader(GapEventReader):
                         MessageModel.conversation_id.in_(conversation_ids),
                         MessageModel.created_at < end,
                     )
+                    .order_by(MessageModel.created_at.desc())
                     .limit(_MAX_ROWS)
                 )
             ).tuples()
@@ -157,7 +161,7 @@ class SqlAlchemyGapEventReader(GapEventReader):
 
         events: list[GapEvent] = []
         for row in audit:
-            if row.conversation_id is None or _SCHEMA_LOOKUP.search(row.sql):
+            if row.conversation_id is None or reads_only_the_catalog(row.sql):
                 continue
             question = questions.before(row.conversation_id, row.created_at) or row.user_question
             if not question:

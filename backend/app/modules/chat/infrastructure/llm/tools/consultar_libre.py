@@ -15,7 +15,6 @@ ni en tools curadas. Es la última capa de la cascada.
 from __future__ import annotations
 
 import logging
-import re
 from typing import Any
 from uuid import UUID
 
@@ -24,6 +23,7 @@ from app.infrastructure.database import get_agent_sessionmaker
 from app.modules.chat.infrastructure.llm.tools.result_sets import FULL_FETCH, make_recorder
 from app.modules.erp_databases.infrastructure import get_erp_engine_for
 from app.modules.free_query.application.formatter import format_result
+from app.modules.free_query.application.referenced_tables import reads_only_the_catalog
 from app.modules.free_query.application.use_cases import ExecuteFreeQueryUseCase
 from app.modules.free_query.domain.errors import FreeQueryError
 from app.modules.free_query.domain.policy import FreeQueryPolicy
@@ -41,17 +41,16 @@ _CONTACT_COLUMNS = frozenset(
     {"numeroidentificacion", "telefonofijo", "telefono", "celular", "email", "direccion"}
 )
 
-_SCHEMA_LOOKUP = re.compile(r"\binformation_schema\b", re.IGNORECASE)
-
 
 def is_schema_lookup(sql: str) -> bool:
     """La consulta explora la estructura de la base, no datos del negocio.
 
     El modelo consulta `information_schema` para encontrar tablas y columnas.
     Ese resultado no se guarda como conjunto: si no, llega al chat como una
-    tabla con nombres internos de la base.
+    tabla con nombres internos de la base. Se decide por las tablas que lee
+    (ver `reads_only_the_catalog`), no porque el texto diga `information_schema`.
     """
-    return _SCHEMA_LOOKUP.search(sql) is not None
+    return reads_only_the_catalog(sql)
 
 
 def is_exploration(sql: str, args: dict[str, Any]) -> bool:

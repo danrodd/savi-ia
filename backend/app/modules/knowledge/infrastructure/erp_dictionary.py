@@ -12,14 +12,27 @@ estructura, que el equipo del ERP todavía no revisó. El modelo lo usa como pis
 from __future__ import annotations
 
 import json
+import logging
 import unicodedata
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, cast
 
-DICTIONARY_DIR = Path(__file__).resolve().parents[1] / "data" / "erp_dictionary"
+from app.paths import resource_dir
+
+logger = logging.getLogger(__name__)
+
 MAX_MATCHES = 8
+
+
+def dictionary_dir() -> Path:
+    """Donde viven los JSON, en desarrollo y en el instalador.
+
+    Por `resource_dir()` como el resto del conocimiento (ver `main.py`), no por
+    `__file__`: empaquetado, `__file__` apunta a una ruta sintética del bundle.
+    """
+    return resource_dir() / "app" / "modules" / "knowledge" / "data" / "erp_dictionary"
 
 
 def fold(text: str) -> str:
@@ -125,7 +138,8 @@ def _table(key: str, raw: dict[str, Any]) -> ErpTable:
     )
 
 
-def load_dictionary(directory: Path = DICTIONARY_DIR) -> ErpDictionary:
+def load_dictionary(directory: Path | None = None) -> ErpDictionary:
+    directory = directory or dictionary_dir()
     tables: dict[str, ErpTable] = {}
     for path in sorted(directory.glob("*.json")) if directory.exists() else []:
         data = cast(dict[str, Any], json.loads(path.read_text(encoding="utf-8")))
@@ -137,4 +151,9 @@ def load_dictionary(directory: Path = DICTIONARY_DIR) -> ErpDictionary:
 @lru_cache(maxsize=1)
 def get_erp_dictionary() -> ErpDictionary:
     """Se carga una vez por proceso: son archivos del build, no cambian en caliente."""
-    return load_dictionary()
+    dictionary = load_dictionary()
+    if not len(dictionary):
+        # Sin diccionario el modelo vuelve a explorar el esquema a ciegas: que
+        # quede en el log de soporte y no se descubra por las respuestas.
+        logger.warning("diccionario_erp_vacio dir=%s", dictionary_dir())
+    return dictionary

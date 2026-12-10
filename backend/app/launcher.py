@@ -728,6 +728,11 @@ def _collect_report() -> Report:
     from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
     from app.infrastructure.config import get_settings
+    from app.infrastructure.database.bootstrap import (
+        NEWER_SCHEMA_MESSAGE,
+        NEWER_SCHEMA_REMEDY,
+        schema_newer_than_app,
+    )
     from app.infrastructure.database.create_database import (
         AgentDatabaseCreationError,
         ensure_agent_database,
@@ -841,6 +846,20 @@ def _collect_report() -> Report:
         # "no existe la relación llm_provider_configs". Sin conexión tampoco
         # se consulta: ese problema ya quedó reportado arriba.
         if not checks[0].ok:
+            return checks
+        # La conexión anda, pero si la base la dejó una versión más nueva SAVI
+        # no va a arrancar: decirlo acá y no "Conexión correcta".
+        async with get_agent_engine().connect() as connection:
+            newer = await connection.run_sync(
+                lambda sync_connection: schema_newer_than_app(settings, sync_connection)
+            )
+        if newer is not None:
+            checks[0] = CheckResult(
+                label=checks[0].label,
+                ok=False,
+                detail=f"{NEWER_SCHEMA_MESSAGE} (migración {newer})",
+                remedy=NEWER_SCHEMA_REMEDY,
+            )
             return checks
         provider_table = LlmProviderConfigModel.__tablename__
         async with get_agent_engine().connect() as connection:
@@ -1165,7 +1184,12 @@ def main() -> None:
 
     from app import tray
     from app.infrastructure.config import get_settings
-    from app.infrastructure.database.bootstrap import SchemaNewerThanAppError, ensure_schema
+    from app.infrastructure.database.bootstrap import (
+        NEWER_SCHEMA_MESSAGE,
+        NEWER_SCHEMA_REMEDY,
+        SchemaNewerThanAppError,
+        ensure_schema,
+    )
     from app.infrastructure.database.create_database import (
         AgentDatabaseCreationError,
         ensure_agent_database,
@@ -1242,12 +1266,7 @@ def main() -> None:
         ensure_schema(settings)
     except SchemaNewerThanAppError as error:
         logger.error("La base de SAVI es de una versión más nueva: %s", error)
-        _show_fatal_error(
-            "Esta versión de SAVI es más antigua que la que se usó antes en este "
-            "equipo, y no puede abrir su base de datos.\n\n"
-            "Instale la versión más reciente de SAVI. No desinstale SAVI ni "
-            "borre la base: sus conversaciones y su configuración están a salvo."
-        )
+        _show_fatal_error(f"{NEWER_SCHEMA_MESSAGE}\n\n{NEWER_SCHEMA_REMEDY}")
         raise SystemExit(1) from None
     except Exception:
         logger.exception("No se pudo preparar la base de datos de SAVI.")

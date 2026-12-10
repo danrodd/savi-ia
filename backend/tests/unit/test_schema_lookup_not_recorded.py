@@ -16,6 +16,8 @@ from app.modules.chat.infrastructure.llm.tools.consultar_libre import (
         "SELECT column_name FROM information_schema.columns WHERE table_name = 'Factura' LIMIT 50",
         'SELECT "COLUMN_NAME" FROM "INFORMATION_SCHEMA"."COLUMNS" LIMIT 50',
         "select table_name from Information_Schema.tables limit 10",
+        "SELECT relname FROM pg_catalog.pg_class LIMIT 5",
+        "SELECT relname FROM pg_class LIMIT 5",
     ],
 )
 def test_schema_queries_are_lookups(sql: str) -> None:
@@ -27,6 +29,13 @@ def test_schema_queries_are_lookups(sql: str) -> None:
     [
         'SELECT "razonSocial" FROM "Tercero"."Tercero" LIMIT 50',
         "SELECT information FROM ventas LIMIT 5",
+        # Nombrar el catálogo no alcanza: si lee una tabla del ERP, es de datos
+        # (gasta el cupo de datos y llega al chat).
+        'SELECT 1 /* information_schema */ FROM "CuentaCobrar"."Factura"',
+        'SELECT * FROM "CuentaCobrar"."Factura" -- information_schema.columns',
+        'SELECT c.column_name, f."numero" FROM information_schema.columns c '
+        'CROSS JOIN "CuentaCobrar"."Factura" f',
+        "SELECT 'information_schema'",
     ],
 )
 def test_business_queries_are_not_lookups(sql: str) -> None:
