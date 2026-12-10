@@ -886,7 +886,7 @@ def _collect_report() -> Report:
                     label="Proveedor de IA",
                     ok=False,
                     detail="No hay un proveedor de IA activo.",
-                    remedy="Configura un proveedor en Administración → Proveedores de IA.",
+                    remedy="Configure un proveedor en Administración → Proveedores de IA.",
                 )
             )
         else:
@@ -906,7 +906,7 @@ def _collect_report() -> Report:
                         f"modelo: {active_provider.chat_model}. {credential_detail}"
                     ),
                     remedy=(
-                        "Configura nuevamente la credencial en Administración → Proveedores de IA."
+                        "Configure nuevamente la credencial en Administración → Proveedores de IA."
                         if not descriptor_ok
                         else ""
                     ),
