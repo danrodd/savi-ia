@@ -16,7 +16,7 @@ import {
   resultSetService,
 } from '../services/resultSetService'
 import type { DataTableRef } from '../types'
-import { dateStyles, formatPreviewCell, rowCountLabel } from '../utils/dataTables'
+import { columnStyles, formatPreviewCell, rowCountLabel } from '../utils/dataTables'
 
 const props = defineProps<{ table: DataTableRef }>()
 
@@ -42,7 +42,7 @@ const canExpand = computed(() => (preview.value?.rows.length ?? 0) > COLLAPSED_R
 // Sobre todas las filas recibidas, no solo las visibles: el estilo no cambia al expandir.
 const styles = computed(() =>
   preview.value
-    ? dateStyles(
+    ? columnStyles(
         preview.value.columns.map((column) => column.kind),
         preview.value.rows,
       )
