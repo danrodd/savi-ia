@@ -248,6 +248,28 @@ def _hide_subprocess_consoles() -> None:
     anyio.open_process = open_process_without_window  # type: ignore[assignment]
 
 
+# Consultas que el navegador repite cada pocos segundos. Si salen bien no le
+# dicen nada a soporte, y en un equipo eran un tercio del log.
+_POLLING_PATHS = ("/auth/me/modules-version", "/updates/status", "/health")
+
+
+class QuietPollingFilter(logging.Filter):
+    """Saca del log de acceso las consultas periódicas que salieron bien."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if not isinstance(args, tuple) or len(args) < 5:
+            return True
+        _client, method, path, _version, status = args[:5]
+        return not (
+            method == "GET"
+            and isinstance(path, str)
+            and path.startswith(_POLLING_PATHS)
+            and isinstance(status, int)
+            and status < 400
+        )
+
+
 def _configure_logging() -> None:
     """Deja el log en disco, acotado.
 
@@ -279,6 +301,10 @@ def _configure_logging() -> None:
             logging.StreamHandler(sys.stdout),
         ],
     )
+    logging.getLogger("uvicorn.access").addFilter(QuietPollingFilter())
+    # Seis líneas por arranque ("setup plugin alembic.autogenerate...") que
+    # no dicen nada: las migraciones se siguen registrando.
+    logging.getLogger("alembic.runtime.plugins").setLevel(logging.WARNING)
 
 
 def _port_is_free(host: str, port: int) -> bool:
