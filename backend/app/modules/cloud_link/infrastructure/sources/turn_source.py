@@ -55,6 +55,7 @@ KNOWLEDGE_TIPOS_WHITELIST: frozenset[str] = frozenset(
         "documentos",
         "documentos_disponibles",
         "empresa",
+        "tablas_erp",
     }
 )
 _MAX_TOOLS = 100
