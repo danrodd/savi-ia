@@ -225,7 +225,17 @@ CARTERA = SemanticEntity(
         # "cuánto nos deben los clientes" sumaba las notas crédito a lo por
         # cobrar — medido en farmacias_similares: $2.291 M en vez de
         # $2.194 M. Es el error que el bucket propio de las NC quería evitar.
-        "lado": FilterDef("lado", f"({_LADO_KEY})", (FilterOp.CONTAINS,)),
+        "lado": FilterDef(
+            "lado",
+            f"({_LADO_KEY})",
+            (FilterOp.CONTAINS,),
+            title_by_value=(
+                ("clientes", "Por cobrar a clientes"),
+                ("notas", "Notas crédito a clientes"),
+                ("devoluciones", "Devoluciones a proveedores"),
+                ("proveedores", "Por pagar a proveedores"),
+            ),
+        ),
         "tipo_documento": FilterDef(
             "tipo_documento",
             'ft."tipoDocumento"',
