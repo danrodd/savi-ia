@@ -79,7 +79,9 @@ async function onImport(): Promise<void> {
     await store.load()
     const failed = result.rows.filter((r) => r.status === 'failed').length
     if (failed === 0) {
-      toast.success(`${result.rows.length} base${result.rows.length === 1 ? '' : 's'} importada${result.rows.length === 1 ? '' : 's'}`)
+      toast.success(
+        `${result.rows.length} base${result.rows.length === 1 ? '' : 's'} importada${result.rows.length === 1 ? '' : 's'}`,
+      )
     } else {
       toast.info(`${failed} de ${result.rows.length} no se pudieron importar — revise el detalle`)
     }

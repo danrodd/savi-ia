@@ -14,7 +14,8 @@ const emit = defineEmits<{
   remove: [db: ErpDatabase]
 }>()
 
-const DEFAULT_LOCK_REASON = 'Designa otra base como predeterminada antes de desactivar o eliminar esta.'
+const DEFAULT_LOCK_REASON =
+  'Designa otra base como predeterminada antes de desactivar o eliminar esta.'
 
 const dateFormatter = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
 

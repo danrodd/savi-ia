@@ -45,7 +45,7 @@ def info(msg: str) -> None:
 async def main() -> None:
     # ── Paso 1: el directorio existe ────────────────────────────────────
     section("Paso 1 — Directorio del catálogo")
-    root = Path("app/modules/knowledge/data").resolve()
+    root = Path("app/modules/knowledge/data").resolve()  # noqa: ASYNC240 — script de diagnóstico
     if not root.exists():
         fail(f"NO existe: {root}")
         info("Esto significa que el bootstrap nunca corrió o el path es otro.")
@@ -84,7 +84,10 @@ async def main() -> None:
     modules_loaded = len(catalog._modules_by_code)  # type: ignore[attr-defined]
     wfs_loaded = len(catalog._workflows_by_id)  # type: ignore[attr-defined]
     faqs_loaded = len(catalog._faqs)  # type: ignore[attr-defined]
-    ok(f"Catálogo cargado: {forms_loaded} forms, {modules_loaded} módulos, {wfs_loaded} workflows, {faqs_loaded} faqs")
+    ok(
+        f"Catálogo cargado: {forms_loaded} forms, {modules_loaded} módulos, "
+        f"{wfs_loaded} workflows, {faqs_loaded} faqs"
+    )
 
     if "frmConciliacionBancaria" in catalog._forms_by_name:  # type: ignore[attr-defined]
         ok("frmConciliacionBancaria está en memoria")
@@ -158,9 +161,15 @@ async def main() -> None:
         get_catalog()
         ok("Singleton ya estaba inicializado")
     except RuntimeError:
-        warn("Singleton NO inicializado — esto es esperado porque este script no pasa por main.lifespan")
+        warn(
+            "Singleton NO inicializado — esto es esperado porque este script "
+            "no pasa por main.lifespan"
+        )
         init_catalog(root)
-        ok("Inicializado manualmente desde el script — el lifespan del backend debería hacer lo mismo al boot")
+        ok(
+            "Inicializado manualmente desde el script — el lifespan del backend "
+            "debería hacer lo mismo al boot"
+        )
 
     section("Diagnóstico completo")
     print("\nSi todos los pasos pasaron OK:")

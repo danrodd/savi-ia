@@ -18,9 +18,8 @@
  * vuelve a renderizar, momento en el cual revaluamos.
  */
 import type { Directive, DirectiveBinding } from 'vue'
-
-import { usePermisosStore } from '../stores/permisosStore'
 import type { ModuleCode } from '../constants'
+import { usePermisosStore } from '../stores/permisosStore'
 
 interface ElState {
   originalDisplay?: string

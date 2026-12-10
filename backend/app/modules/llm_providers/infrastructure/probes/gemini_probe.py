@@ -35,9 +35,7 @@ def _is_chat_eligible(model_id: str) -> bool:
         return False
     if _OLD_GENERATION_PATTERN.search(model_id):
         return False
-    if _PREVIEW_PATTERN.search(model_id):
-        return False
-    return True
+    return not _PREVIEW_PATTERN.search(model_id)
 
 
 class _Models(Protocol):

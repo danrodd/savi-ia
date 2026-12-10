@@ -11,12 +11,12 @@
  *
  * El logout limpia el store + storage y avisa al backend (idempotente).
  */
-import { computed, ref } from 'vue'
 
 import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
 
 import { STORAGE_KEYS } from '@/lib/storageKeys'
-import { authService, AuthRequestError } from '../services/authService'
+import { AuthRequestError, authService } from '../services/authService'
 import type { AuthUser, LoginPayload, TokenResponse } from '../types'
 
 function readString(key: string): string | null {

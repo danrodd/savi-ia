@@ -45,9 +45,12 @@ async function onExport(): Promise<void> {
     const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' })
     const date = file.exported_at.slice(0, 10)
     triggerDownload(URL.createObjectURL(blob), `savi-bases-erp-${date}.json`)
-    toast.success(`${file.count} base${file.count === 1 ? '' : 's'} exportada${file.count === 1 ? '' : 's'}`, {
-      description: 'Comparta el archivo y la contraseña por separado.',
-    })
+    toast.success(
+      `${file.count} base${file.count === 1 ? '' : 's'} exportada${file.count === 1 ? '' : 's'}`,
+      {
+        description: 'Comparta el archivo y la contraseña por separado.',
+      },
+    )
     open.value = false
   } catch (e) {
     error.value = (e as Error).message || 'No se pudo exportar.'

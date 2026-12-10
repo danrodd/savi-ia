@@ -168,24 +168,31 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => {
     switch (c) {
-      case '&': return '&amp;'
-      case '<': return '&lt;'
-      case '>': return '&gt;'
-      case '"': return '&quot;'
-      default: return '&#39;'
+      case '&':
+        return '&amp;'
+      case '<':
+        return '&lt;'
+      case '>':
+        return '&gt;'
+      case '"':
+        return '&quot;'
+      default:
+        return '&#39;'
     }
   })
 }
 
 export function slugify(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize('NFD')
-    // Quitamos diacríticos (acentos)
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)+/g, '')
-    .slice(0, 40)
+  return (
+    s
+      .toLowerCase()
+      .normalize('NFD')
+      // Quitamos diacríticos (acentos)
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)+/g, '')
+      .slice(0, 40)
+  )
 }
 
 function buildStandaloneHtml(contentHtml: string, title: string): string {
@@ -333,10 +340,7 @@ export function downloadMarkdown(text: string, fallbackTitle = 'respuesta'): voi
  * de tablas, atributos, etc.). El array de mensajes tiene el markdown
  * original que el LLM produjo — es la fuente más fiel.
  */
-export function buildConversationMarkdown(
-  messages: readonly UIMessage[],
-  title: string,
-): string {
+export function buildConversationMarkdown(messages: readonly UIMessage[], title: string): string {
   const date = new Date().toLocaleString('es-CO', {
     dateStyle: 'long',
     timeStyle: 'short',

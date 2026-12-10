@@ -134,6 +134,7 @@ describe('reenganche al abrir una conversación', () => {
 
   it('si el turno ya terminó, no deja un mensaje vacío ni un error rojo', async () => {
     agentMock.isActive.mockResolvedValue(true)
+    // biome-ignore lint/correctness/useYield: el stream falla antes del primer evento.
     agentMock.attach.mockImplementation(async function* (): AsyncGenerator<ChatEvent, void, void> {
       throw new Error('No hay una respuesta en curso en esta conversación.')
     })
@@ -152,7 +153,9 @@ describe('salir de la conversación', () => {
       conversation: conversation(),
       messages: [userMessage(), assistantMessage('Estoy pens')],
     })
-    agentMock.stream.mockImplementation(streamControlado([{ type: 'text_delta', text: 'Estoy pens' }]))
+    agentMock.stream.mockImplementation(
+      streamControlado([{ type: 'text_delta', text: 'Estoy pens' }]),
+    )
     const store = useChatStore()
     store.activeConversationId = CONV_ID
 
@@ -174,7 +177,9 @@ describe('"Detener"', () => {
       conversation: conversation(),
       messages: [userMessage(), assistantMessage('Estoy pens')],
     })
-    agentMock.stream.mockImplementation(streamControlado([{ type: 'text_delta', text: 'Estoy pens' }]))
+    agentMock.stream.mockImplementation(
+      streamControlado([{ type: 'text_delta', text: 'Estoy pens' }]),
+    )
     const store = useChatStore()
     store.activeConversationId = CONV_ID
 

@@ -125,8 +125,9 @@ class LoginUseCase:
             # sin conexión se señalan aparte, desde la fábrica). Hace el
             # mismo trabajo y tarda lo mismo que cualquier otro login fallido
             # (el piso de duración lo aplica `execute`); cuando la persona
-            # escribió un código, se le avisa que revise ESE dato. Sin `@CODIGO` (base por defecto) no hay nada que
-            # señalar y se mantiene el error genérico.
+            # escribió un código, se le avisa que revise ESE dato. Sin `@CODIGO`
+            # (base por defecto) no hay nada que señalar y se mantiene el error
+            # genérico.
             self._hasher.verify(password, _DUMMY_HASH)
             if database_code is not None:
                 raise UnknownDatabaseError
