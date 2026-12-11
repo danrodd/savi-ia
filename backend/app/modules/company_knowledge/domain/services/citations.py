@@ -126,3 +126,6 @@ class TurnDocumentContext:
 
     access: DocumentAccessContext
     citations: CitationRegistry = field(default_factory=CitationRegistry)
+    # Sin documentos listos en la instalación, buscarlos antes de rechazar una
+    # pregunta ajena solo suma una vuelta del modelo.
+    has_documents: bool = True

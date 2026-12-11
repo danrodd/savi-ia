@@ -70,6 +70,7 @@ from app.modules.conversations.domain.value_objects import (
     ToolInvocationStatus,
 )
 from app.modules.documents.domain.interfaces import ResultSetRepository, StoredFileRepository
+from app.modules.documents.domain.result_set import CARD_MIN_ROWS
 
 log = logging.getLogger(__name__)
 
@@ -267,7 +268,7 @@ class _TurnAccumulator:
 DATA_TABLES_PER_TURN = 3
 # Menos filas que esto es una búsqueda auxiliar (el id de un producto o un
 # cliente), no un listado que el usuario quiera ver o exportar.
-DATA_TABLE_MIN_ROWS = 5
+DATA_TABLE_MIN_ROWS = CARD_MIN_ROWS
 
 
 def new_support_code() -> str:

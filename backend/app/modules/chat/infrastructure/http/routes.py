@@ -36,7 +36,12 @@ from app.modules.chat.infrastructure.http.turn_registry import (
     get_turn_registry,
 )
 from app.modules.company_knowledge.application.access import build_access_context
+from app.modules.company_knowledge.domain.interfaces import DocumentRepository
 from app.modules.company_knowledge.domain.services import TurnDocumentContext
+from app.modules.company_knowledge.domain.value_objects import DocumentStatus
+from app.modules.company_knowledge.infrastructure.http.repository_dependency import (
+    DocumentRepositoryDep,
+)
 from app.modules.conversations.domain.interfaces import ConversationRepository
 from app.modules.conversations.domain.value_objects import ConversationOwner
 from app.modules.erp_databases.domain.exceptions import ErpDatabaseUnavailableError
@@ -66,6 +71,16 @@ def _require_database(user: AuthenticatedUser) -> UUID:
     return user.erp_database_id
 
 
+async def _has_ready_documents(documents: DocumentRepository) -> bool:
+    """¿Hay algún documento listo en la instalación? Ante la duda, sí."""
+    try:
+        counts = await documents.count_by_status()
+    except Exception:  # noqa: BLE001 — sin el conteo, el turno sigue como antes
+        log.warning("chat_document_count_failed", exc_info=True)
+        return True
+    return counts.get(DocumentStatus.READY, 0) > 0
+
+
 def _event_to_payload(event: ChatEvent) -> dict[str, Any]:
     payload = asdict(event)
     payload["type"] = event.type.value
@@ -85,6 +100,7 @@ async def chat(
     provider_resolver: ActiveProviderResolverDep,
     budget_guard: AiBudgetGuardDep,
     database_access: DatabaseAccessPolicyDep,
+    documents: DocumentRepositoryDep,
 ) -> StreamingResponse:
     # Primero el límite por usuario: cada turno cuesta dinero de verdad, así
     # que no conviene pagar ni las validaciones de un pedido que va a 429.
@@ -149,7 +165,8 @@ async def chat(
             erp_database_id=_require(conversation_database_id),
             login=user.login,
             savi_admin_logins=get_settings().savi_admin_logins_set,
-        )
+        ),
+        has_documents=await _has_ready_documents(documents),
     )
 
     settings = get_settings()

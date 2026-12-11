@@ -19,6 +19,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
+from app.modules.documents.domain.result_set import CARD_MIN_ROWS, card_note
 from app.modules.free_query.domain.query_result import QueryResult
 
 
@@ -58,11 +59,14 @@ def format_result(
             f"Ves {len(rows)} de {total} filas. NO sumes estas filas para un total: usa SUM/COUNT."
             + (
                 f" La tabla completa ({total} filas) ya le aparece al usuario debajo de tu "
-                "respuesta, con el botón Exportar (Excel, PDF o CSV): díselo con el total."
+                "respuesta, con el botón Exportar (Excel, PDF o CSV): díselo con el total. "
+                "Si el usuario pidió un número concreto de filas, lista ese número."
                 if kept
                 else ""
             )
         )
+    elif kept and result.returned_rows >= CARD_MIN_ROWS:
+        payload["note"] = card_note(str(result.returned_rows))
     return json.dumps(payload, ensure_ascii=False, default=_json_default, indent=2)
 
 

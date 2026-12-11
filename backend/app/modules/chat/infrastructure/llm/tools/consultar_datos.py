@@ -18,7 +18,7 @@ from uuid import UUID
 from app.modules.chat.infrastructure.llm.tools.result_sets import FULL_FETCH, make_recorder
 from app.modules.data_query.application.permission_text import user_message
 from app.modules.data_query.application.run_semantic_query import run_semantic_query
-from app.modules.data_query.infrastructure.catalog import list_entities
+from app.modules.data_query.infrastructure.catalog import denied_entities, list_entities
 
 
 def build_description(modules: Collection[str] | None = None) -> str:
@@ -98,6 +98,22 @@ def build_description(modules: Collection[str] | None = None) -> str:
         if ent.filters:
             filtros = ", ".join(ent.filters)
             lines.append(f"- filtros: {filtros}")
+
+    denied = denied_entities(modules)
+    if denied:
+        # Sin esto el modelo no sabía que existían y contestaba "no puedo consultar
+        # eso desde aquí", sin decirle al usuario que es un tema de permisos.
+        lines += [
+            "",
+            "=== Sin permiso para este usuario ===",
+            "Estas existen en el ERP, pero el usuario no tiene el permiso. Si pregunta "
+            "por algo de ellas, NO lo busques por otro camino: dile exactamente la frase "
+            "indicada.",
+        ]
+        for ent in denied:
+            topic = ent.description.split(".")[0].strip()
+            about = f" ({topic})" if topic else ""
+            lines.append(f'- {ent.name}{about}: "{user_message(ent.access_modules)}"')
 
     return "\n".join(lines)
 

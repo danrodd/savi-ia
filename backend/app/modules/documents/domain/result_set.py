@@ -16,6 +16,22 @@ from uuid import UUID, uuid4
 # Filas que se guardan para exportar. Más que esto se vuelve un problema para
 # la carga del ERP y para generar el PDF; se informa "primeras N de más".
 EXPORT_MAX_ROWS = 10_000
+
+# Desde estas filas el chat muestra la tabla de datos debajo de la respuesta.
+CARD_MIN_ROWS = 5
+
+
+def card_note(rows: str) -> str:
+    """Le dice al modelo que la tabla ya está a la vista, para que no la repita."""
+    return (
+        f"La tabla con estas {rows} filas ya le aparece al usuario debajo de tu respuesta, "
+        "con el botón Exportar (Excel, PDF o CSV). No la copies en una tabla markdown: "
+        "da la lectura del resultado (el total, lo que más pesa, lo que llama la atención) "
+        "y, si ayuda, destaca como mucho 5 filas. Si el usuario pidió un número "
+        'concreto de filas ("los 12 que más"), sí lístalas: es lo que pidió.'
+    )
+
+
 # Cuánto vive un conjunto (y se borra antes si se borra la conversación).
 RETENTION = timedelta(days=90)
 

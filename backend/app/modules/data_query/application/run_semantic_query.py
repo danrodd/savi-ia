@@ -39,6 +39,7 @@ from app.modules.data_query.infrastructure.erp_query_executor import (
     count_compiled,
     execute_compiled,
 )
+from app.modules.documents.domain.result_set import CARD_MIN_ROWS, card_note
 
 log = logging.getLogger(__name__)
 audit_log = logging.getLogger("savi.audit")
@@ -84,6 +85,21 @@ _OP_WORDS = {
     "contiene": "con",
     "en": "en",
 }
+
+
+def _labels_for(
+    query: SemanticQuery, entity: SemanticEntity, labels: dict[str, str]
+) -> dict[str, str]:
+    """Los encabezados, ajustados a los filtros que acotan su significado."""
+    adjusted = dict(labels)
+    for f in query.filtros:
+        filter_def = entity.filters.get(f.campo)
+        if filter_def is None or not isinstance(f.valor, str):
+            continue
+        for column, label in dict(filter_def.labels_by_value).get(f.valor.strip().lower(), ()):
+            if column in adjusted:
+                adjusted[column] = label
+    return adjusted
 
 
 def _title(query: SemanticQuery, entity: SemanticEntity) -> str:
@@ -136,16 +152,10 @@ async def run_semantic_query(
             return permission_denied_text(denied)
         entity = entity.scoped_for(modules, viewer_id)
         if not entity.allowed_for(modules):
-            # Defensa en profundidad: la descripción de la tool ya la oculta.
-            needed = entity.required_modules or tuple(
-                dict.fromkeys(m for scope in entity.row_scopes for m in scope.modules)
-            )
-            return (
-                f"El usuario no tiene acceso a '{entity.name}' en el ERP (requiere el "
-                f"módulo {' o '.join(needed)}). Dile que no tiene "
-                "permiso para consultar esa información; no la estimes por otro camino."
-            )
+            # Defensa en profundidad: la descripción de la tool ya la marca sin permiso.
+            return permission_denied_text({entity.name: entity.access_modules})
         compiled = compile_query(query, entity)
+        labels = _labels_for(query, entity, compiled.select_labels)
     except SemanticQueryError as e:
         return f"No pude armar la consulta: {e}"
 
@@ -182,7 +192,7 @@ async def run_semantic_query(
         hint = _narrower_search_hint(query.filtros)
         if hint:
             return hint
-        return _format_result(result, compiled.select_labels)
+        return _format_result(result, labels)
     _audit_personal_data(query, entity, erp_database_id, result.row_count)
     total: _Total | None = None
     saved_id: str | None = None
@@ -209,7 +219,7 @@ async def run_semantic_query(
                 saved_id = await recorder(
                     _title(query, entity),
                     full.columns,
-                    compiled.select_labels,
+                    labels,
                     full.rows,
                     personal,
                     exact,
@@ -223,7 +233,7 @@ async def run_semantic_query(
             f"\n\n_(Conjunto de datos: {saved_id}. Si el usuario quiere estos datos en un "
             "archivo o en un informe, usa entregar_archivo con este conjunto.)_"
         )
-    return _format_result(result, compiled.select_labels, total) + note
+    return _format_result(result, labels, total) + note
 
 
 @dataclass(frozen=True)
@@ -401,8 +411,11 @@ def _format_result(result: QueryResult, labels: dict[str, str], total: _Total | 
             "para dar un total: para totales usa modo 'agregado' con métricas. La tabla "
             f"completa ({count} filas) ya le aparece al usuario debajo de tu respuesta, "
             "con el botón Exportar para bajarla en Excel, PDF o CSV: díselo con el total "
-            "exacto y no copies todas las filas.)_"
+            "exacto y no copies todas las filas. Si el usuario pidió un número concreto "
+            'de filas ("los 12 que más"), lista ese número.)_'
         )
+    elif total is not None and total.rows >= CARD_MIN_ROWS:
+        note = f"\n\n_({card_note(str(total.rows))})_"
     elif result.truncated:
         # El aviso tiene que decir QUÉ HACER, no solo que se cortó: sin la
         # instrucción, el modelo sumaba las filas visibles y presentaba ese

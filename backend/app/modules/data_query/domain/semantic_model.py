@@ -78,6 +78,9 @@ class FilterDef:
     # Cómo nombrar el filtro en el título de la tabla, por valor, cuando
     # "<campo> <operador> <valor>" no se lee bien ("Lado con clientes").
     title_by_value: tuple[tuple[str, str], ...] = ()
+    # Encabezados que cambian con el valor del filtro: con la cartera filtrada a
+    # clientes, la columna "Cliente o proveedor" es solo "Cliente".
+    labels_by_value: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -172,6 +175,13 @@ class SemanticEntity:
     # ningún alcance lo ve solo un administrador.
     row_scopes: tuple[RowScope, ...] = ()
     description: str = ""
+
+    @property
+    def access_modules(self) -> tuple[str, ...]:
+        """Los módulos que dan acceso a la entidad (cualquiera de ellos basta)."""
+        return self.required_modules or tuple(
+            dict.fromkeys(m for scope in self.row_scopes for m in scope.modules)
+        )
 
     def allowed_for(self, modules: Collection[str] | None) -> bool:
         """`modules=None` es un administrador: ve todo."""

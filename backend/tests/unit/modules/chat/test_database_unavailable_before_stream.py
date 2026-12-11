@@ -28,6 +28,7 @@ from app.modules.chat.application.requests import ChatAction, ChatRequest
 from app.modules.chat.application.use_cases import ChatTurnUseCase
 from app.modules.chat.domain.interfaces import ActiveProvider, ActiveProviderResolver, AiBudgetGuard
 from app.modules.chat.infrastructure.http.routes import chat
+from app.modules.company_knowledge.domain.interfaces import DocumentRepository
 from app.modules.erp_databases.domain.exceptions import ErpDatabaseUnavailableError
 from app.modules.erp_databases.domain.interfaces import UnrestrictedDatabases
 
@@ -109,7 +110,16 @@ async def test_raises_409_before_returning_the_streaming_response() -> None:
     provider_resolver = cast(ActiveProviderResolver, _StubProviderResolver())
 
     with pytest.raises(ErpDatabaseUnavailableError) as excinfo:
-        await chat(_request(), use_case, _user(), resolver, provider_resolver, _AllowAll(), UnrestrictedDatabases())
+        await chat(
+            _request(),
+            use_case,
+            _user(),
+            resolver,
+            provider_resolver,
+            _AllowAll(),
+            UnrestrictedDatabases(),
+            _documents(),
+        )
 
     assert str(_DATABASE_ID) == excinfo.value.database_id
 
@@ -126,6 +136,26 @@ async def test_streams_when_the_database_is_available() -> None:
 
     provider_resolver = cast(ActiveProviderResolver, _StubProviderResolver())
 
-    response = await chat(_request(), use_case, _user(), resolver, provider_resolver, _AllowAll(), UnrestrictedDatabases())
+    response = await chat(
+        _request(),
+        use_case,
+        _user(),
+        resolver,
+        provider_resolver,
+        _AllowAll(),
+        UnrestrictedDatabases(),
+        _documents(),
+    )
 
     assert response.media_type == "text/event-stream"
+
+
+class _NoDocuments:
+    """Repositorio de documentos vacío: el turno arma su contexto sin ellos."""
+
+    async def count_by_status(self) -> dict[object, int]:
+        return {}
+
+
+def _documents() -> DocumentRepository:
+    return cast(DocumentRepository, _NoDocuments())

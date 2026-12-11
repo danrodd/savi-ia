@@ -49,7 +49,11 @@ from app.modules.chat.infrastructure.llm.openai.mapping import (
     tool_definitions,
 )
 from app.modules.chat.infrastructure.llm.pricing import compute_cost_usd
-from app.modules.chat.infrastructure.llm.system_prompt import build_system_prompt, today_in
+from app.modules.chat.infrastructure.llm.system_prompt import (
+    build_system_prompt,
+    has_documents,
+    today_in,
+)
 from app.modules.chat.infrastructure.llm.tools.registry import build_savi_tools
 from app.modules.chat.infrastructure.llm.truncation import ResponseTruncator
 from app.modules.company_knowledge.domain.services import TurnDocumentContext
@@ -204,10 +208,13 @@ class OpenAIRunner(LLMRunner):
         model: str,
         input_items: list[Any],
         tools: list[dict[str, Any]],
+        with_documents: bool = True,
     ) -> AsyncIterator[Any]:
         result = client.responses.create(
             model=model,
-            instructions=build_system_prompt(today_in(self._settings.reporting_timezone)),
+            instructions=build_system_prompt(
+                today_in(self._settings.reporting_timezone), has_documents=with_documents
+            ),
             input=input_items,
             tools=tools,
             stream=True,
@@ -261,7 +268,9 @@ class OpenAIRunner(LLMRunner):
             incomplete_reason: str | None = None
             refusal_seen = False
             try:
-                async for event in self._stream(client, selected_model, input_items, tools):
+                async for event in self._stream(
+                    client, selected_model, input_items, tools, has_documents(document_context)
+                ):
                     event_type = str(getattr(event, "type", "") or "")
                     if event_type == "response.output_text.delta":
                         delta = str(getattr(event, "delta", "") or "")

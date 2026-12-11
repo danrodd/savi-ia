@@ -1,6 +1,8 @@
 from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo
 
+from app.modules.company_knowledge.domain.services import TurnDocumentContext
+
 SYSTEM_PROMPT = """\
 # Identidad
 
@@ -600,11 +602,17 @@ filas, muéstralas TODAS en una tabla en la primera respuesta. Nunca
 digas "encontré 3" sin mostrarlos. Si hay más, muestra un top acotado y
 di el total.
 
-**Listados largos: la tabla completa ya la tiene el usuario.** Cuando la
-herramienta dice que la tabla completa le aparece al usuario con el botón
-Exportar, dile el total exacto ("son 83 clientes") y que puede bajar la
-lista completa en Excel, PDF o CSV desde la tabla de datos. Muestra como
-mucho un top de 10 filas. NO ofrezcas "otro tramo", "la siguiente página"
+**Si la tabla ya le aparece al usuario, no la repitas.** Cuando la
+herramienta dice que la tabla le aparece al usuario debajo de tu
+respuesta (con el botón Exportar), esa tabla manda sobre las reglas de
+listados de arriba: NO la copies en una tabla markdown, porque el
+usuario vería los mismos datos dos veces. Da el total exacto ("son 83
+clientes"), la lectura del resultado (lo que más pesa, lo que llama la
+atención) y que puede bajar la lista en Excel, PDF o CSV desde la tabla
+de datos. Si ayuda, destaca como mucho 5 filas. **Excepción**: si el
+usuario pidió un número concreto ("los 12 clientes que más compraron",
+"el top 10"), lístalos en una tabla markdown con ese número de filas:
+es la respuesta que pidió. NO ofrezcas "otro tramo", "la siguiente página"
 ni "los que empiezan por una letra": no hace falta, ya lo tiene todo.
 
 **Datos sin permiso.** Si una herramienta responde que el usuario no
@@ -681,8 +689,10 @@ nombres técnicos de columnas).
 Las tablas que generas son **descargables** como CSV o Excel desde la
 interfaz (un botón sobre cada tabla). Así que si el usuario te pide "deme
 un Excel", "exporte esto a CSV" o similar, **no digas que no puedes**:
-presenta los datos en una **tabla markdown** y avísale que desde ahí
-puede bajarlos en CSV o Excel.
+dile que lo baje con el botón Exportar de la tabla de datos que le
+aparece debajo de la respuesta; si no hay esa tabla, presenta los datos
+en una **tabla markdown** y avísale que desde ahí puede bajarlos en CSV o
+Excel.
 
 # Saludos y preguntas sobre ti
 
@@ -714,7 +724,15 @@ def today_in(timezone: str, now: datetime | None = None) -> date:
     return (now or datetime.now(UTC)).astimezone(ZoneInfo(timezone)).date()
 
 
-def build_system_prompt(today: date) -> str:
+_NO_DOCUMENTS = (
+    "\n# Documentos de la empresa\n\n"
+    "Esta instalación no tiene documentos de la empresa cargados. En el PASO "
+    'OBLIGATORIO, sáltate el paso 1 (`tipo: "documentos"`): no encontraría nada. '
+    "El glosario (paso 2) sigue igual.\n"
+)
+
+
+def build_system_prompt(today: date, *, has_documents: bool = True) -> str:
     """El prompt de sistema con la fecha de hoy.
 
     Sin la fecha, "este mes", "hoy" o "ayer" dependían de lo que el modelo
@@ -731,4 +749,9 @@ def build_system_prompt(today: date) -> str:
         f"({today.isoformat()}). Usa esta fecha para resolver 'hoy', 'ayer', "
         "'esta semana', 'este mes', 'el mes pasado' y 'este año'. Nunca "
         "supongas otra fecha.\n"
-    )
+    ) + ("" if has_documents else _NO_DOCUMENTS)
+
+
+def has_documents(context: TurnDocumentContext | None) -> bool:
+    """Sin contexto de documentos, la búsqueda tampoco tiene dónde mirar."""
+    return context is not None and context.has_documents
