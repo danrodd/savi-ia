@@ -87,6 +87,21 @@ _OP_WORDS = {
 }
 
 
+def _labels_for(
+    query: SemanticQuery, entity: SemanticEntity, labels: dict[str, str]
+) -> dict[str, str]:
+    """Los encabezados, ajustados a los filtros que acotan su significado."""
+    adjusted = dict(labels)
+    for f in query.filtros:
+        filter_def = entity.filters.get(f.campo)
+        if filter_def is None or not isinstance(f.valor, str):
+            continue
+        for column, label in dict(filter_def.labels_by_value).get(f.valor.strip().lower(), ()):
+            if column in adjusted:
+                adjusted[column] = label
+    return adjusted
+
+
 def _title(query: SemanticQuery, entity: SemanticEntity) -> str:
     """Título legible: "Rotación de inventario · Días sin venta desde 365"."""
     base = _TITLES.get(query.entidad, query.entidad.replace("_", " ").capitalize())
@@ -140,6 +155,7 @@ async def run_semantic_query(
             # Defensa en profundidad: la descripción de la tool ya la marca sin permiso.
             return permission_denied_text({entity.name: entity.access_modules})
         compiled = compile_query(query, entity)
+        labels = _labels_for(query, entity, compiled.select_labels)
     except SemanticQueryError as e:
         return f"No pude armar la consulta: {e}"
 
@@ -176,7 +192,7 @@ async def run_semantic_query(
         hint = _narrower_search_hint(query.filtros)
         if hint:
             return hint
-        return _format_result(result, compiled.select_labels)
+        return _format_result(result, labels)
     _audit_personal_data(query, entity, erp_database_id, result.row_count)
     total: _Total | None = None
     saved_id: str | None = None
@@ -203,7 +219,7 @@ async def run_semantic_query(
                 saved_id = await recorder(
                     _title(query, entity),
                     full.columns,
-                    compiled.select_labels,
+                    labels,
                     full.rows,
                     personal,
                     exact,
@@ -217,7 +233,7 @@ async def run_semantic_query(
             f"\n\n_(Conjunto de datos: {saved_id}. Si el usuario quiere estos datos en un "
             "archivo o en un informe, usa entregar_archivo con este conjunto.)_"
         )
-    return _format_result(result, compiled.select_labels, total) + note
+    return _format_result(result, labels, total) + note
 
 
 @dataclass(frozen=True)

@@ -78,6 +78,9 @@ class FilterDef:
     # Cómo nombrar el filtro en el título de la tabla, por valor, cuando
     # "<campo> <operador> <valor>" no se lee bien ("Lado con clientes").
     title_by_value: tuple[tuple[str, str], ...] = ()
+    # Encabezados que cambian con el valor del filtro: con la cartera filtrada a
+    # clientes, la columna "Cliente o proveedor" es solo "Cliente".
+    labels_by_value: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

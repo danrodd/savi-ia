@@ -235,6 +235,12 @@ CARTERA = SemanticEntity(
                 ("devoluciones", "Devoluciones a proveedores"),
                 ("proveedores", "Por pagar a proveedores"),
             ),
+            labels_by_value=(
+                ("clientes", (("tercero", "Cliente"),)),
+                ("notas", (("tercero", "Cliente"),)),
+                ("devoluciones", (("tercero", "Proveedor"),)),
+                ("proveedores", (("tercero", "Proveedor"),)),
+            ),
         ),
         "tipo_documento": FilterDef(
             "tipo_documento",
