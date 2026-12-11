@@ -35,7 +35,11 @@ from app.modules.chat.infrastructure.llm.gemini.mapping import (
     function_response_part,
 )
 from app.modules.chat.infrastructure.llm.pricing import compute_cost_usd
-from app.modules.chat.infrastructure.llm.system_prompt import build_system_prompt, today_in
+from app.modules.chat.infrastructure.llm.system_prompt import (
+    build_system_prompt,
+    has_documents,
+    today_in,
+)
 from app.modules.chat.infrastructure.llm.tools.registry import build_savi_tools
 from app.modules.chat.infrastructure.llm.truncation import ResponseTruncator
 from app.modules.company_knowledge.domain.services import TurnDocumentContext
@@ -120,7 +124,9 @@ class GeminiRunner(LLMRunner):
         self._provider = provider
         self._client = client
 
-    def _config(self, tools: list[ToolSpec], *, thinking: bool) -> types.GenerateContentConfig:
+    def _config(
+        self, tools: list[ToolSpec], *, thinking: bool, with_documents: bool = True
+    ) -> types.GenerateContentConfig:
         declarations = [
             types.FunctionDeclaration(
                 name=tool.name,
@@ -130,7 +136,9 @@ class GeminiRunner(LLMRunner):
             for tool in tools
         ]
         return types.GenerateContentConfig(
-            system_instruction=build_system_prompt(today_in(self._settings.reporting_timezone)),
+            system_instruction=build_system_prompt(
+                today_in(self._settings.reporting_timezone), has_documents=with_documents
+            ),
             tools=[types.Tool(function_declarations=declarations)],
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
             thinking_config=types.ThinkingConfig(include_thoughts=True) if thinking else None,
@@ -195,7 +203,9 @@ class GeminiRunner(LLMRunner):
                 stream = self._stream(
                     cast(_Client, client),
                     contents,
-                    self._config(tools, thinking=thinking),
+                    self._config(
+                        tools, thinking=thinking, with_documents=has_documents(document_context)
+                    ),
                     selected_model,
                 )
                 async for chunk in stream:

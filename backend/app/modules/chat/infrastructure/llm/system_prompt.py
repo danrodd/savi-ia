@@ -1,6 +1,8 @@
 from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo
 
+from app.modules.company_knowledge.domain.services import TurnDocumentContext
+
 SYSTEM_PROMPT = """\
 # Identidad
 
@@ -722,7 +724,15 @@ def today_in(timezone: str, now: datetime | None = None) -> date:
     return (now or datetime.now(UTC)).astimezone(ZoneInfo(timezone)).date()
 
 
-def build_system_prompt(today: date) -> str:
+_NO_DOCUMENTS = (
+    "\n# Documentos de la empresa\n\n"
+    "Esta instalación no tiene documentos de la empresa cargados. En el PASO "
+    'OBLIGATORIO, sáltate el paso 1 (`tipo: "documentos"`): no encontraría nada. '
+    "El glosario (paso 2) sigue igual.\n"
+)
+
+
+def build_system_prompt(today: date, *, has_documents: bool = True) -> str:
     """El prompt de sistema con la fecha de hoy.
 
     Sin la fecha, "este mes", "hoy" o "ayer" dependían de lo que el modelo
@@ -739,4 +749,9 @@ def build_system_prompt(today: date) -> str:
         f"({today.isoformat()}). Usa esta fecha para resolver 'hoy', 'ayer', "
         "'esta semana', 'este mes', 'el mes pasado' y 'este año'. Nunca "
         "supongas otra fecha.\n"
-    )
+    ) + ("" if has_documents else _NO_DOCUMENTS)
+
+
+def has_documents(context: TurnDocumentContext | None) -> bool:
+    """Sin contexto de documentos, la búsqueda tampoco tiene dónde mirar."""
+    return context is not None and context.has_documents
